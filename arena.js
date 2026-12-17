@@ -1,10 +1,5 @@
 // The TV only receives public talk state. Portrait anchors match assets/cast/atlas.json.
 (() => {
-  const frames = [
-    [124,103,194,212], [133,102,207,250], [109,76,151,190], [100,72,153,237],
-    [104,76,165,205], [125,87,178,278], [180,83,161,267], [122,86,174,232],
-    [90,85,149,185], [74,67,135,188], [177,87,163,393]
-  ];
   const svg = drawing => `<svg viewBox="0 0 64 64" fill="#fff4df" stroke="#191323"
     stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${drawing}</svg>`;
   const glasses = `<path d="M6 27q26-7 52 0l-3 14q-15 7-19-10h-8Q24 48 9 41Z" fill="#a8f8ff"/>
@@ -96,10 +91,10 @@
       }
       tag.style.top = (near ? 92.7 : 52+3*curve)+'%';
       tag.style.maxWidth = Math.min(2*Math.min(x,100-x)-1.4,spread/(count-1)-1,26)+'cqw';
-      const [cx,cy,d,w] = frames[avatar-1];
+      const {x:cx,y:cy,d,w,src} = window.spyCast(avatar);
       const actor = element(slot, 'div', 'ar-actor');
       const portrait = element(actor, 'img', 'ar-portrait');
-      portrait.src = 'assets/cast/'+String(avatar).padStart(2,'0')+'.png';
+      portrait.src = src;
       portrait.alt = '';
       portrait.style.cssText = `width:${w/d}em;left:-${cx/d}em;top:-${cy/d}em`;
       const token = element(fx, 'div', 'ar-prop');

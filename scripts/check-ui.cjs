@@ -1,0 +1,382 @@
+'use strict';
+// npm run test:ui starts an isolated server with a mobile host, 10 Socket.IO players and a TV.
+const { chromium } = require('playwright-core');
+const { createServer } = require('../server.cjs');
+const { io } = require('socket.io-client');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+// A reserved QR destination keeps local network addresses out of shareable screenshots.
+const server = createServer({
+  dataDir: 'off',
+  publicUrl: 'http://game.invalid:3000',
+});
+const out =
+  process.env.OUT ||
+  require('node:path').resolve(__dirname, '..', 'test-results');
+fs.mkdirSync(out, { recursive: true });
+let browser, base, host, tv;
+const clients = [],
+  pages = [],
+  errors = [];
+const sleep = (n) => new Promise((resolve) => setTimeout(resolve, n));
+async function poll(fn, msg) {
+  for (let i = 0; i < 80; i++) {
+    if (await fn()) return;
+    await sleep(100);
+  }
+  throw Error(msg);
+}
+async function page(name, mobile = true) {
+  const c = await browser.newContext(
+    mobile
+      ? {
+          viewport: {
+            width: +process.env.W || 390,
+            height: +process.env.H || 844,
+          },
+          isMobile: true,
+          hasTouch: true,
+          deviceScaleFactor: 1,
+          locale: 'th-TH',
+        }
+      : { viewport: { width: 1440, height: 810 } },
+  );
+  const p = await c.newPage();
+  pages.push({ p, name });
+  p.on('pageerror', (e) => errors.push(name + ': ' + e.message));
+  p.on('response', (r) => {
+    if (r.status() >= 400)
+      errors.push(name + ': ' + r.status() + ' ' + r.url());
+  });
+  p.setDefaultTimeout(6000);
+  await p.goto(base);
+  return p;
+}
+const button = (p, action) =>
+  p
+    .locator('[data-do="' + action + '"], [data-finale="' + action + '"]')
+    .first();
+const click = (p, action) => button(p, action).click();
+const menu = (p, action) => p.locator('[data-home="' + action + '"]').click();
+// Observe the actual entrance animation, ignoring continuous decorative loops.
+async function settled(p, selector) {
+  await p.locator(selector).first().waitFor({ state: 'visible' });
+  await p.waitForFunction((selector) => {
+    const el = document.querySelector(selector);
+    return (
+      el &&
+      Number(getComputedStyle(el).opacity) > 0 &&
+      el
+        .getAnimations()
+        .every(
+          (a) =>
+            a.playState === 'finished' ||
+            a.effect.getTiming().iterations === Infinity,
+        )
+    );
+  }, selector);
+}
+const shot = async (p, name) => {
+  await p.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.images].map((i) => i.decode()));
+  });
+  if (!process.env.FAST)
+    await p.screenshot({ path: out + '/' + name + '.png', fullPage: true });
+  const overflow = await p.evaluate(
+    () =>
+      Math.max(
+        document.body.scrollWidth,
+        document.documentElement.scrollWidth,
+      ) - innerWidth,
+  );
+  if (overflow > 2) errors.push(name + ': page overflow by ' + overflow + 'px');
+};
+async function phase(name, capture = true) {
+  for (const p of [host, tv])
+    await p
+      .locator('#root[data-phase="' + name + '"]')
+      .waitFor({ timeout: 17000 });
+  assert.equal(await tv.locator('#hold').count(), 0);
+  assert.equal(await tv.locator('#secret').isVisible(), false);
+  if (!['reveal', 'scores'].includes(name)) {
+    assert.equal(await tv.locator('#root [data-do="places"]').count(), 0);
+    assert.equal(await tv.locator('#root [data-do="confirm"]').count(), 0);
+  }
+  const entrance = {
+    cards: '.deck',
+    last: '.dealing > .role-card',
+    scores: '.fin-hero h1',
+    reveal: '.fin-hero h1',
+  }[name];
+  if (capture && entrance)
+    await Promise.all([host, tv].map((p) => settled(p, entrance)));
+  if (capture)
+    await Promise.all([shot(host, 'host-' + name), shot(tv, 'tv-' + name)]);
+  console.log('OK phase', name);
+}
+async function bot(n, code) {
+  const socket = io(base, { transports: ['websocket'], reconnection: false });
+  const c = {
+    socket,
+    act: (type, props = {}) => rpc('act', { type, ...props }),
+  };
+  async function rpc(name, data) {
+    const r = await socket.timeout(5000).emitWithAck(name, data);
+    assert.equal(r.ok, true, name + ' ' + data.type + ' ' + r.error);
+    return r;
+  }
+  clients.push(c);
+  socket.on('state', (v) => (c.s = v));
+  Object.assign(
+    c,
+    await rpc('join', {
+      code,
+      avatar: n,
+      name: (process.env.LONG ? 'เพื่อนร่วมงานคนที่' : 'เพื่อน') + n,
+    }),
+  );
+  await c.act('ready', { ready: true });
+  return c;
+}
+async function enter(p, mode, code) {
+  await menu(p, mode);
+  await p.locator('#codeForm input[name=code]').fill(code);
+  await p.locator('#codeForm button:not([type=button])').click();
+}
+async function profile(p, name, n) {
+  await p.locator('#profileForm input[name=name]').fill(name);
+  await p
+    .locator('#profileForm label.pick:has(input[value="' + n + '"])')
+    .click();
+  await p.locator('#profileForm button:not([type=button])').click();
+}
+async function run() {
+  const { port } = await server.listen(
+    Number(process.env.UIPORT || 0),
+    '127.0.0.1',
+  );
+  base = 'http://127.0.0.1:' + port;
+  browser = await chromium.launch({
+    executablePath:
+      process.env.CHROMIUM_PATH ||
+      (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+  });
+  host = await page('host');
+  await shot(host, 'home');
+  await menu(host, 'rules');
+  await host.locator('#popup .rules').waitFor();
+  await click(host, 'close');
+  await click(host, 'music');
+  assert.equal(
+    await host.evaluate(() => localStorage.getItem('spy-music')),
+    'off',
+  );
+  await click(host, 'music');
+  assert.equal(
+    await host.evaluate(() => localStorage.getItem('spy-music')),
+    'on',
+  );
+  await menu(host, 'create');
+  await profile(host, 'พี่มาย', 1);
+  await host.waitForURL(/room=CP/);
+  const code = new URL(host.url()).searchParams.get('room');
+  console.log('Created', code);
+  tv = await page('tv', false);
+  await enter(tv, 'tv', code);
+  await tv.waitForURL(/tv=CP/);
+  const guest = await page('guest');
+  await enter(guest, 'join', code);
+  assert.equal(
+    await guest
+      .locator('#profileForm input[name=avatar][value="1"]')
+      .isDisabled(),
+    true,
+  );
+  await profile(guest, 'น้อง', 2);
+  await guest.waitForURL(/room=CP/);
+  await click(guest, 'options');
+  await click(guest, 'leave');
+  await guest.locator('[data-home="join"]').waitFor();
+  await guest.close();
+  for (let n = 2; n <= 11; n++) await bot(n, code);
+  const observer = clients[0],
+    state = () => observer.s;
+  await poll(
+    () => state()?.players.length === 11,
+    'observer did not receive all 11 players',
+  );
+  await Promise.all(
+    [host, tv].map((p) => p.locator('.lb-seat').nth(10).waitFor()),
+  );
+  const me = state().host;
+  const byId = (id) => clients.find((c) => c.id === id);
+  await click(host, 'seat');
+  await click(host, 'move:' + clients[2].id);
+  await poll(() => state().players[3].id === me, 'seat order did not update');
+  await tv
+    .locator('.lb-seat')
+    .nth(3)
+    .getByText('พี่มาย', { exact: true })
+    .waitFor();
+  console.log('OK moved seat');
+  await click(host, 'settings');
+  await host.locator('select[name=minutes]').selectOption('3');
+  await host.locator('select[name=rounds]').selectOption('3');
+  await host.locator('textarea[name=custom]').fill('สำนักงานบางรัก\nลานจอดรถ');
+  await host.locator('#settingsForm button:not([type=button])').click();
+  await poll(() => state().settings.rounds === 3, 'settings not changed');
+  await click(host, 'ready');
+  await poll(() => state().players.every((p) => p.ready), 'waiting readiness');
+  for (const p of [host, tv]) {
+    await settled(p, '.lb-host[data-status="check"] .lb-sign');
+    const intern = p.locator('.lb-step img[src$="07-seated.png"]');
+    assert.equal(await intern.count(), 1);
+    assert.equal(await p.locator('.lb-step img[src$="/07.png"]').count(), 0);
+  }
+  await phase('lobby');
+  await click(host, 'start');
+  await phase('cards');
+  await poll(
+    () => clients.every((c) => c.s?.phase === 'cards' && c.s.secret),
+    'not every bot received its card',
+  );
+  await host.reload();
+  await host.locator('#root[data-phase="cards"]').waitFor();
+  const hold = host.locator('#hold').first();
+  // The card bobs continuously. Aim at its center with a real pointer.
+  await hold.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await settled(host, '.deck');
+  const rect = await hold.boundingBox();
+  await host.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await host.mouse.down();
+  await host.locator('#secret').waitFor({ state: 'visible' });
+  await settled(host, '#secret .flip');
+  await shot(host, 'secret');
+  const peek = await host.locator('#secret').innerText();
+  const place = clients.find((c) => !c.s.secret.spy).s.secret.location;
+  const spy = clients.find((c) => c.s.secret.spy);
+  if (spy) assert.ok(peek.includes(place));
+  else assert.ok(!peek.includes(place));
+  assert.ok(!(await tv.locator('#root').innerText()).includes(place));
+  await host.mouse.up();
+  await host.locator('#secret').waitFor({ state: 'hidden' });
+  await hold.focus();
+  await host.keyboard.down('Space');
+  await host.locator('#secret').waitFor({ state: 'visible' });
+  await host.keyboard.up('Space');
+  await host.locator('#secret').waitFor({ state: 'hidden' });
+  await click(host, 'confirm');
+  for (const c of clients) await c.act('confirm');
+  await phase('talk');
+  await poll(() => state().phase === 'talk', 'observer did not enter talk');
+  assert.equal(await tv.locator('.ar-slot').count(), 11);
+  assert.equal(
+    await tv
+      .locator('.ar-slot[data-avatar="7"] img[src$="07-seated.png"]')
+      .count(),
+    1,
+  );
+  // Prepare the mobile browser ahead of the timed voting and guess phases.
+  const accused = spy ? await page('accused') : host;
+  if (spy)
+    await accused.evaluate(
+      ({ code, token }) => localStorage.setItem('spy-seat-' + code, token),
+      { code, token: spy.token },
+    );
+  if (state().asker !== me) {
+    await byId(state().asker).act('ask', { target: me });
+    await click(host, 'answered');
+    await poll(() => state().asker === me, 'host not asker');
+  }
+  const target = state().eligible[0];
+  await click(host, 'person:' + target);
+  await click(host, 'ask:' + target);
+  await poll(() => state().target === target, 'UI question missing');
+  const targetName = state().players.find((p) => p.id === target).name;
+  await poll(
+    async () => (await tv.locator('.ar-to').textContent()) === targetName,
+    'TV did not show the selected player',
+  );
+  await shot(tv, 'tv-question');
+  await click(host, 'person:' + target);
+  await click(host, 'react:2');
+  await poll(
+    () =>
+      state().reactions.some((r) => r.target === target && r.emoji === '🍅'),
+    'UI reaction missing',
+  );
+  await tv.waitForFunction(() => {
+    const layer = document.querySelector('.ar-reaction');
+    return layer && Number(getComputedStyle(layer).opacity) > 0.8;
+  });
+  await shot(tv, 'tv-tomato');
+  await byId(target).act('answered');
+  await click(host, 'hint');
+  await click(host, 'close');
+  await click(host, 'places');
+  await host.locator('#filter').fill('สำนักงานบางรัก');
+  assert.equal(await host.locator('.places > :visible').count(), 1);
+  await click(host, 'close');
+  await click(host, 'early');
+  await poll(() => state().early.includes(me), 'host vote request');
+  for (const c of clients.slice(0, 5)) await c.act('early');
+  await phase('vote');
+  const caught = spy?.id || me;
+  const innocent = clients.find((c) => c.id !== caught).id;
+  const pick = me === caught ? innocent : caught;
+  await click(host, 'person:' + pick);
+  await click(host, 'vote:' + pick);
+  await poll(() => state().voted?.includes(me), 'host vote missing');
+  assert.equal(await tv.locator('[data-do^="vote:"]').count(), 0);
+  for (const c of clients)
+    await c.act('vote', { target: c.id === caught ? innocent : caught });
+  await phase('count');
+  if (spy) {
+    // Transfer the spy's existing seat to a second isolated mobile context for the final guess.
+    await accused.goto(base + '/?room=' + code);
+    await accused
+      .locator('#root:is([data-phase=count],[data-phase=last])')
+      .waitFor();
+  }
+  await phase('last');
+  await click(accused, 'places');
+  await accused.locator('#filter').fill(place);
+  const answer = accused.getByRole('button', { name: place, exact: true });
+  const guess = await answer.getAttribute('data-do');
+  await answer.click();
+  await click(accused, 'send:' + guess.split(':')[1]);
+  await phase('reveal');
+  assert.equal(await tv.locator('.fin-place > b').innerText(), place);
+  assert.equal(await tv.locator('.fin-place strong').innerText(), place);
+  assert.equal(await tv.locator('.fin-hero h1').innerText(), 'สายลับชนะ!');
+  await click(host, 'scores');
+  await phase('scores');
+  await click(host, 'next');
+  await phase('cards', false);
+  await click(host, 'options');
+  await click(host, 'reset');
+  await click(host, 'clear');
+  await phase('lobby', false);
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS SPY.C9N 11 participants and TV, reload, private card, Q&A, emoji, vote, spy final guess, scoring, next + reset',
+  );
+}
+run()
+  .catch(async (err) => {
+    console.error(err, errors);
+    for (const { p, name } of pages)
+      if (!p.isClosed()) {
+        console.log(name, (await p.locator('body').innerText()).slice(-500));
+        await p
+          .screenshot({ path: out + '/error-' + name + '.png', fullPage: true })
+          .catch(() => {});
+      }
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    for (const c of clients) c.socket.disconnect();
+    await browser?.close();
+    await server.close();
+  });

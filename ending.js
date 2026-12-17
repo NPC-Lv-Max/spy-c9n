@@ -1,18 +1,7 @@
 'use strict';
 (() => {
-  // Centers come from cast/atlas.json. The last two values align each mask
-  // with the character's gaze rather than the center of their portrait.
-  const frames = [
-    [124,103,194,212,490,134,-12], [133,102,207,250,451,99,-10],
-    [109,76,151,190,540,83,10], [100,72,153,237,518,71,-6],
-    [104,76,165,205,512,81,6], [125,87,178,278,460,89,1],
-    [180,83,161,267,433,111,20], [122,86,174,232,404,96,-2],
-    [90,85,149,185,405,105,-2], [74,67,135,188,449,78,-14],
-    [177,87,163,393,450,92,-10]
-  ];
   const esc = value => String(value).replace(/[&<>"']/g, c =>
     ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
-  const src = p => 'assets/cast/' + String(p.avatar).padStart(2, '0') + '.png';
   const svg = (art,w=100,h=100) => `<svg viewBox="0 0 ${w} ${h}" fill="none" stroke="#180e21" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${art}</svg>`;
   const mask = svg(`
     <path fill="#281e38" stroke="#fff5cf" d="M4 5Q19 0 50 11Q77 1 96 5L89 32Q79 52 59 40L50 32L40 40Q20 52 11 32Z"/>
@@ -35,19 +24,20 @@
   const pin = svg('<path stroke="currentColor" stroke-width="8" d="M50 94Q17 59 17 38A33 33 0 1 1 83 38Q83 59 50 94ZM63 38A13 13 0 1 1 37 38A13 13 0 1 1 63 38"/>');
 
   function portrait(p) {
-    const [x,y,d,w] = frames[p.avatar-1];
-    return `<span class="fin-face"><img alt="" src="${src(p)}" style="width:${100*w/d}%;left:${50-100*x/d}%;top:${53-100*y/d}%"></span>`;
+    const {x,y,d,w,src} = window.spyCast(p.avatar);
+    return `<span class="fin-face"><img alt="" src="${src}" style="width:${100*w/d}%;left:${50-100*x/d}%;top:${53-100*y/d}%"></span>`;
   }
 
   function actor(p, variant) {
-    const [x,,d,w,h,y,turn] = frames[p.avatar-1];
+    // Use the standing pose for the full-length finale animations.
+    const {x,d,w,h,eyes:y,tilt:turn,src} = window.spyCast(p.avatar, true);
     const placement = `--eyes:${100*x/w}%;--brow:${100*y/h}%;--slant:${turn}deg;--mask:${72*d/w}%`;
     const extra = variant==='suspect'||variant==='caught'
       ? `<i class="fin-mask">${mask}</i>`
       : variant==='fired' ? `<i class="fin-box">${box}</i>`
       : variant==='escaped' ? '<b class="fin-ha">ฮ่า!</b>'
       : variant==='champ' ? `<i class="fin-crown">${crown}</i>` : '';
-    return `<div class="fin-actor fin-${variant}" style="${placement}"><img src="${src(p)}" alt="">${extra}</div>`;
+    return `<div class="fin-actor fin-${variant}" style="${placement}"><img src="${src}" alt="">${extra}</div>`;
   }
 
   function countdown(caught) {

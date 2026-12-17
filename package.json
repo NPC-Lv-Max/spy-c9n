@@ -1,12 +1,13 @@
 {
   "name": "spy-c9n",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "SPY.C9N multiplayer party game",
   "private": true,
   "scripts": {
     "start": "node server.cjs",
     "start:lan": "node server.cjs --lan",
-    "test": "node --test"
+    "test": "node --test",
+    "test:ui": "node scripts/check-ui.cjs"
   },
   "engines": {
     "node": ">=20"
@@ -16,6 +17,7 @@
     "socket.io": "4.8.4"
   },
   "devDependencies": {
+    "playwright-core": "1.66.0",
     "socket.io-client": "4.8.4"
   }
 }

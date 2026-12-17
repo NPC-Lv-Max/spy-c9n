@@ -10,7 +10,7 @@ const QRCode = require('qrcode');
 const { Server } = require('socket.io');
 const game = require('./game.cjs');
 
-const publicFiles = new Set(['sound.js', 'lobby.css', 'lobby.js', 'play.html', 'play.css', 'play.js', 'home.js', 'home.css', 'arena.js', 'arena.css', 'ending.js', 'ending.css']);
+const publicFiles = new Set(['cast.js', 'sound.js', 'lobby.css', 'lobby.js', 'play.html', 'play.css', 'play.js', 'home.js', 'home.css', 'arena.js', 'arena.css', 'ending.js', 'ending.css']);
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',

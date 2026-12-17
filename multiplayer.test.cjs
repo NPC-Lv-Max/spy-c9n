@@ -273,6 +273,34 @@ test('lobby · duplicate avatar, removal, replacement and host handoff', async t
   assert.ok(tv.state.players.some(p => p.id === tv.state.host && p.online))
 })
 
+test('seats · lobby order follows players on every screen and locks at game start', async t => {
+  const {players, tv, host, start, talk} = await setup(t, 4)
+  const [first, second, third, fourth] = players
+  async function checkOrder(order) {
+    const ids = order.map(p => p.id)
+    await Promise.all([tv, ...players].map(async c => {
+      const state = await until(c, s => ids.every((id, i) => s.players[i]?.id === id), 'seat order')
+      assert.deepEqual(state.players.map(p => p.id), ids)
+      assert.deepEqual(state.players.map(p => p.avatar), order.map(p => players.indexOf(p) + 1))
+      assert.equal(state.host, host.id)
+      assert.equal(state.me, c === tv ? null : c.id)
+    }))
+  }
+  await checkOrder(players)
+  await act(fourth, 'seat', {target:second.id})
+  await checkOrder([first, fourth, second, third])
+  await act(host, 'seat', {target:third.id})
+  const agreed = [fourth, second, third, first]
+  await checkOrder(agreed)
+  await forbid(second, 'seat', {target:'unknown-seat'})
+  await forbid(tv, 'seat', {target:first.id})
+  await start(1)
+  await checkOrder(agreed)
+  await forbid(host, 'seat', {target:fourth.id})
+  await talk()
+  await checkOrder(agreed)
+})
+
 test('server restart · resume original identity, cards and discussion deadline', async t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spy-c9n-test-'))
   try {

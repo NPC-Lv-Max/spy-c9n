@@ -1,0 +1,20 @@
+'use strict';
+// All live screens share the same face crop. Coordinates are in the original PNG.
+// Each frame gives face center x/y, portrait diameter, image width/height, eye line and mask tilt.
+(() => {
+  const frames = [
+    [124,103,194,212,490,134,-12], [133,102,207,250,451,99,-10],
+    [109,76,151,190,540,83,10], [100,72,153,237,518,71,-6],
+    [104,76,165,205,512,81,6], [125,87,178,278,460,89,1],
+    [180,83,161,267,433,111,20], [122,86,174,232,404,96,-2],
+    [90,85,149,185,405,105,-2], [74,67,135,188,449,78,-14],
+    [177,87,163,393,450,92,-10]
+  ];
+  const seated = {7: [475,285,595,985,1597,362,0]};
+  window.spyCast = (avatar, standing = false) => {
+    const useSeat = !standing && seated[avatar];
+    const [x,y,d,w,h,eyes,tilt] = useSeat || frames[avatar-1];
+    const file = String(avatar).padStart(2,'0') + (useSeat ? '-seated' : '') + '.png';
+    return {src:'assets/cast/' + file,x,y,d,w,h,eyes,tilt};
+  };
+})();

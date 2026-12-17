@@ -4,7 +4,6 @@ const $=sel=>document.querySelector(sel);
 const root=$('#root'), popup=$('#popup'), secret=$('#secret');
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const codeParams=new URLSearchParams(location.search);
-const faces=[[124,103,194,212],[133,102,207,250],[109,76,151,190],[100,72,153,237],[104,76,165,205],[125,87,178,278],[180,83,161,267],[122,86,174,232],[90,85,149,185],[74,67,135,188],[177,87,163,393]];
 const colors=['#f5a480','#ffb7a4','#acceb5','#ffd658','#a7baf1','#c6a3f4','#69d7cf','#ff8763','#a6cfea','#ffa99b','#edc376'];
 const jobs=['QA','Design','Dev','Dev','CTO','Finance','QA ฝึกงาน','Dev','Dev ฝึกงาน','Senior','CEO'];
 const icons={music:'M9 18V5l12-3v13M9 18a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0M9 9l12-3',mute:'M3 3l18 18M3 9h3l5-4v3m0 5v6l-5-4H3V9m14-3q4 3 3 9',full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',menu:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14m0-14L5 19',gear:'M4 7h7m4 0h5M4 17h3m4 0h9M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',check:'M3 12l6 6L21 6',go:'M3 12h17m-7-7 7 7-7 7',clock:'M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 4V1m-3 0h6m-3 7v5l3 2',touch:'M9 15V5a2 2 0 0 1 4 0v6q2-3 4 0q4 0 3 5l-1 5H9L3 14q1-4 6 1 M5 7q0-6 6-6 5 0 6 5',users:'M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4a4 4 0 0 1 0 7 M18 15q4 1 4 6',pin:'M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13M15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0',hint:'M9 17h6c0-4 4-4 4-9a7 7 0 1 0-14 0c0 5 4 5 4 9M10 21h4',scan:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',heart:'M12 21L4 13C-3 6 6-1 12 6c6-7 15 0 8 7Z'};
@@ -12,11 +11,10 @@ const ico=k=>`<svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="n
 const btn=(a,label,cls='',icon='',disabled=false)=>`<button type="button" class="btn ${cls}" data-do="${a}" ${disabled?'disabled':''}>${icon?ico(icon):''}${label}</button>`;
 const tool=(a,k,title)=>`<button type="button" class="tool" data-do="${a}" title="${title}" aria-label="${title}">${ico(k)}</button>`;
 const pad=n=>String(n).padStart(2,'0');
-const art=n=>'assets/cast/'+pad(n)+'.png';
 const card=k=>`<img alt="${({spy:'สายลับ',staff:'พนักงาน',sealed:'ลับเฉพาะ'})[k]}" class="role-card" src="assets/cards/${k}.svg" draggable="false">`;
 function face(n){
- const [x,y,d,w]=faces[n-1];
- return `<span class="portrait" style="--bg:${colors[n-1]}"><img alt="" src="${art(n)}" style="width:${w/d*100}%;left:${50-x/d*100}%;top:${53-y/d*100}%"></span>`
+ const {x,y,d,w,src}=window.spyCast(n);
+ return `<span class="portrait" style="--bg:${colors[n-1]}"><img alt="" src="${src}" style="width:${w/d*100}%;left:${50-x/d*100}%;top:${53-y/d*100}%"></span>`
 }
 const player=id=>s.players.find(p=>p.id===id);
 const name=id=>esc(player(id)?.name);

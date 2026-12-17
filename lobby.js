@@ -2,12 +2,6 @@
 // so a readiness change doesn't replay every character's arrival.
 (() => {
   const rooms = new WeakMap();
-  const anchors = [
-    // face center x/y, face diameter, full sprite width, from assets/cast/atlas.json
-    [124,103,194,212], [133,102,207,250], [109,76,151,190], [100,72,153,237],
-    [104,76,165,205], [125,87,178,278], [180,83,161,267], [122,86,174,232],
-    [90,85,149,185], [74,67,135,188], [177,87,163,393]
-  ];
   const paths = {
     check: 'M4 12l5 5L20 6',
     dots: 'M5 12h.1m6.9 0h.1m6.9 0h.1',
@@ -122,8 +116,8 @@
       if (room.crew.children[i] !== node) room.crew.insertBefore(node, room.crew.children[i] || null);
       if (seat.avatar !== p.avatar) {
         seat.avatar = p.avatar;
-        const [cx, cy, d, w] = anchors[p.avatar-1];
-        sprite.src = 'assets/cast/' + String(p.avatar).padStart(2, '0') + '.png';
+        const {x:cx,y:cy,d,w,src} = window.spyCast(p.avatar);
+        sprite.src = src;
         sprite.style.cssText = `width:${w/d}em;left:${-cx/d}em;top:${-cy/d}em`;
       }
       const self = state.me === p.id;
@@ -134,7 +128,7 @@
       }
       node.classList.toggle('lb-self', self);
       node.classList.toggle('lb-host', state.host === p.id);
-      name.textContent = (self ? 'คุณ · ' : '') + p.name;
+      name.textContent = p.name;
       index.textContent = String(i+1).padStart(2,'0');
       control.title = p.name;
       control.setAttribute('aria-label', [
