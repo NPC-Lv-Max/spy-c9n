@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180" role="img" aria-label="SPY.C9N">
+  <title>SPY.C9N</title>
+  <g transform="translate(10 0)">
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 15 64 L 38 56 L 55 16 Q 59 6 73 10 L 94 21 L 116 20 Q 131 20 131 35 L 131 78 L 146 91 Q 157 102 142 106 L 127 107 L 127 113 L 138 114 L 122 146 Q 113 164 80 164 Q 36 162 27 143 L 13 111 L 25 113 L 27 85 L 12 77 Q 2 70 15 64 Z" fill="#100e19" stroke="#100e19" stroke-width="13" transform="translate(0 5)"/>
+    <path d="M 15 64 L 38 56 L 55 16 Q 59 6 73 10 L 94 21 L 116 20 Q 131 20 131 35 L 131 78 L 146 91 Q 157 102 142 106 L 127 107 L 127 113 L 138 114 L 122 146 Q 113 164 80 164 Q 36 162 27 143 L 13 111 L 25 113 L 27 85 L 12 77 Q 2 70 15 64 Z" fill="#100e19" stroke="#100e19" stroke-width="13"/>
+    <path d="M 15 64 L 38 56 L 55 16 Q 59 6 73 10 L 94 21 L 116 20 Q 131 20 131 35 L 131 78 L 146 91 Q 157 102 142 106 L 127 107 L 127 113 L 138 114 L 122 146 Q 113 164 80 164 Q 36 162 27 143 L 13 111 L 25 113 L 27 85 L 12 77 Q 2 70 15 64 Z" fill="#100e19" stroke="#fff4d8" stroke-width="6"/>
+    <path d="M 15 64 L 38 56 L 55 16 Q 59 6 73 10 L 94 21 L 116 20 Q 131 20 131 35 L 131 78 L 146 91 Q 157 102 142 106 L 127 107 L 127 113 L 138 114 L 122 146 Q 113 164 80 164 Q 36 162 27 143 L 13 111 L 25 113 L 27 85 L 12 77 Q 2 70 15 64 Z" fill="#100e19" stroke="#100e19" stroke-width="1"/>
+    <!-- Homburg and ribbon -->
+    <path fill="#393549" d="M 45 49 L 60 18 Q 62 12 72 15 L 95 26 L 117 25 Q 126 25 126 34 L 126 71 Q 74 48 45 49 Z"/>
+    <path fill="#242031" d="M 80 55 Q 80 31 107 31 L 125 29 L 126 69 Z"/>
+    <path fill="#625979" d="M 54 44 L 63 22 Q 65 18 70 20 L 88 28 Q 68 25 54 44 Z"/>
+    <path fill="#ff5227" d="M 41 54 Q 81 55 126 76 L 126 86 Q 82 66 37 64 Z"/>
+    <path fill="#ff9760" d="M 41 54 L 61 56 L 50 65 L 37 64 Z"/>
+    <path fill="#e42e29" d="M 91 63 L 125 76 L 125 85 L 85 72 Z"/>
+    <!-- Lateral gaze -->
+    <path fill="#fff4d8" d="M 42 83 L 77 98 Q 74 127 49 117 Q 35 111 42 83 Z M 87 99 L 117 94 Q 115 123 99 122 Q 82 121 87 99 Z"/>
+    <path fill="#100e19" d="M 69 90 Q 80 92 74 106 Q 68 118 60 110 Q 55 105 60 95 Z M 111 94 Q 116 96 112 107 Q 108 118 101 113 Q 97 109 101 95 Z"/>
+    <path fill="#fff" d="M 71 99 a 2 2 0 1 1 -.01 0 M 110 102 a 2 2 0 1 1 -.01 0"/>
+    <!-- Brim and upturned collar -->
+    <path fill="#464056" d="M 17 71 Q 81 68 145 101 Q 77 77 17 71 Z"/>
+    <path fill="#382f41" d="M 21 118 L 59 136 L 44 136 L 65 157 Q 36 155 30 140 Z M 130 119 L 114 144 Q 110 152 90 156 L 109 135 L 98 135 Z"/>
+    <path fill="#ff5227" d="M 20 118 L 56 135 L 34 130 L 47 150 L 33 142 Z M 129 119 L 117 139 L 107 148 L 115 131 L 102 134 Z"/>
+  </g>
+  </g>
+</svg>
