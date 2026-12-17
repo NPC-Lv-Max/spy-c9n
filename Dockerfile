@@ -1,7 +1,10 @@
 FROM node:24-alpine
 WORKDIR /game
 COPY --chown=node:node package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
+# A build-only CA is optional on corporate networks that inspect HTTPS.
+RUN --mount=type=secret,id=npm_ca \
+    if [ -f /run/secrets/npm_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/npm_ca; fi \
+    && npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
     && mkdir -p /game/.data && chown node:node /game/.data
 COPY --chown=node:node *.cjs *.js *.css play.html ./
 COPY --chown=node:node assets ./assets
