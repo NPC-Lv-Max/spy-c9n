@@ -1,0 +1,12 @@
+services:
+  spy:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PUBLIC_URL: "${PUBLIC_URL:-}"
+    volumes:
+      - rooms:/game/.data
+volumes:
+  rooms:
