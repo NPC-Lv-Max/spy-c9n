@@ -1,6 +1,6 @@
 'use strict';
 
-const { randomBytes, randomInt, createHash } = require('node:crypto');
+const { randomBytes, randomInt, createHash, createHmac } = require('node:crypto');
 const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
@@ -72,12 +72,13 @@ const opaque = (n = 32) => randomBytes(n).toString('base64url');
 const digest = token => createHash('sha256').update(token).digest('hex');
 const roomCode = code => typeof code === 'string' ? code.trim().toUpperCase() : '';
 const requireValue = (ok, message) => { if (!ok) throw new Error(message); };
-function profile(room, msg, except) {
+function profile(room, msg, except, unlocked) {
   const name = typeof msg.name === 'string' ? msg.name.trim().normalize('NFC') : '';
   const avatar = msg.avatar;
   requireValue(name && [...name].length <= 20 && !/[<>\p{Cc}\u200b\u202a-\u202e\u2066-\u2069]/u.test(name),
     'กรุณาใส่ชื่อเล่น 1–20 ตัวอักษร');
-  requireValue(Number.isInteger(avatar) && avatar >= 1 && avatar <= 11, 'กรุณาเลือกตัวละคร');
+  requireValue(Number.isInteger(avatar) && avatar >= 1 && avatar <= 12, 'กรุณาเลือกตัวละคร');
+  requireValue(avatar !== 12 || unlocked, 'เล่นให้จบ 1 รอบเพื่อปลดล็อกซีบัส');
   const others = room.players.filter(p => p.id !== except);
   requireValue(!others.some(p => p.avatar === avatar), 'ตัวละครนี้มีคนเลือกแล้ว');
   requireValue(!others.some(p => p.name.toLowerCase() === name.toLowerCase()), 'ชื่อนี้มีคนใช้แล้ว');
@@ -134,8 +135,14 @@ function createServer({
   function session(room) {
     return {room, lastActive: Date.now(), hashes: {}, offline: {}, clients: new Set()};
   }
+  let questKey = opaque();
   if (store) {
     fs.mkdirSync(path.dirname(store), {recursive:true, mode:0o700});
+    // Keep cosmetic rewards valid across restarts, independently of room expiry.
+    const keyPath = path.join(path.dirname(store), 'quest.key');
+    if (fs.existsSync(keyPath)) questKey = fs.readFileSync(keyPath, 'utf8');
+    else fs.writeFileSync(keyPath, questKey, {mode:0o600, flag:'wx'});
+    if (!/^[A-Za-z0-9_-]{43}$/.test(questKey)) throw Error('Invalid quest.key');
     if (fs.existsSync(store)) {
       const snapshot = JSON.parse(fs.readFileSync(store, 'utf8'));
       if (snapshot.version !== 1) throw new Error('Unsupported room snapshot version');
@@ -165,7 +172,11 @@ function createServer({
     if (store && !saveTimer && !closing) saveTimer = setTimeout(save, 150);
   }
   function broadcast(s, now = Date.now()) {
-    for (const client of s.clients) client.emit('state', game.view(s.room, client.data.id, now));
+    for (const client of s.clients) {
+      const view = game.view(s.room, client.data.id, now);
+      if (view.me && view.result) view.seabus = reward(view.me);
+      client.emit('state', view);
+    }
     persist();
   }
   function unlink(client, reason) {
@@ -231,7 +242,16 @@ function createServer({
   }, 200);
   clock.unref();
 
+  // A signed badge is separate from the token used to resume a particular seat.
+  const reward = id => id + '.' + createHmac('sha256', questKey).update('seabus:' + id).digest('base64url');
+  function checkProfile(room, msg, except) {
+    const badge = msg.seabus;
+    const valid = typeof badge === 'string' && badge.length === 56 &&
+      badge === reward(badge.slice(0,12));
+    return profile(room, msg, except, valid);
+  }
   io.on('connection', socket => {
+    socket.emit('questKey', digest(questKey).slice(0,16));
     let available = 50, prev = Date.now();
     function on(event, handler) {
       socket.on(event, (msg, ack) => {
@@ -278,7 +298,7 @@ function createServer({
       requireValue(rooms.size < 500, 'ห้องเต็มระบบแล้ว ลองอีกครั้งภายหลัง');
       let code;
       do { code = 'CP' + String(randomInt(10000)).padStart(4,'0'); } while (rooms.has(code));
-      const p = {...profile({players:[]}, msg), id:opaque(9), online:true};
+      const p = {...checkProfile({players:[]}, msg), id:opaque(9), online:true};
       const s = session({code, host:p.id, players:[p]});
       game.init(s.room);
       rooms.set(code, s);
@@ -293,7 +313,7 @@ function createServer({
       const s = find(msg.code);
       requireValue(s.room.phase === 'lobby', 'เกมเริ่มแล้ว กรุณารอรอบใหม่');
       requireValue(s.room.players.length < 11, 'ห้องเต็มแล้ว');
-      const p = {...profile(s.room, msg), id:opaque(9), online:true};
+      const p = {...checkProfile(s.room, msg), id:opaque(9), online:true};
       s.room.players.push(p);
       return add(s,p);
     });
@@ -334,7 +354,7 @@ function createServer({
           const [me] = room.players.splice(from, 1);
           room.players.splice(to, 0, me);
         } else if (msg.type === 'profile') {
-          Object.assign(room.players.find(p => p.id === id), profile(room, msg, id));
+          Object.assign(room.players.find(p => p.id === id), checkProfile(room, msg, id));
         } else {
           requireValue(id === room.host, 'เฉพาะเจ้าของห้องเท่านั้น');
           requireValue(msg.target !== id && room.players.some(p => p.id === msg.target), 'เลือกผู้เล่นคนอื่น');

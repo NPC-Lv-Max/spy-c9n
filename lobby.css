@@ -59,7 +59,7 @@
 .lb-ticket:hover .lb-qr .lb-icon {transform:scale(1.1)}
 .lb-code {display:block;font-weight:600}
 .lb-code b,.lb-zoom b {display:block;font:700 1.97em/1.3 Plex,monospace;letter-spacing:.03em}
-.lb-qr {
+.lb-room .lb-qr {
   display:block;
   position:relative;
   width:89%;
@@ -334,7 +334,7 @@
     transform:none;
   }
   .lb-player .lb-ticket::before,.lb-tv .lb-ticket::before {left:7%;width:19%;top:-.38em;height:.64em}
-  .lb-qr {grid-area:qr;width:min(25cqw,14cqh);height:auto;aspect-ratio:1;padding:4%}
+  .lb-room .lb-qr {grid-area:qr;width:min(25cqw,14cqh);height:auto;aspect-ratio:1;padding:4%}
   .lb-code {grid-area:code;font-size:.86em;text-align:left}
   .lb-code b {font-size:2.1em;line-height:1.05}
   .lb-invite {grid-area:invite;margin-top:0;text-align:left;font-size:.88em;color:#694841}
@@ -365,14 +365,14 @@
     font-size:min(4.1cqw,2.95cqh);
   }
   .lb-tv .lb-main {gap:1cqh}
-  .lb-tv .lb-qr {width:min(24cqw,20cqh)}
+  .lb-room.lb-tv .lb-qr {width:min(24cqw,20cqh)}
   .lb-tv .lb-cast {font-size:min(16cqw,12cqh)}
   .lb-tv .lb-summary {font-size:.86em}
   .lb-tv .lb-instruction {font-size:1.1em}
 }
 @container lobby (aspect-ratio >= 1.17) and (width < 805px) {
   .lb-tv .lb-ticket {display:flex;transform:rotate(-2deg);gap:.4em}
-  .lb-tv .lb-qr {width:95%}
+  .lb-room.lb-tv .lb-qr {width:95%}
   .lb-tv .lb-code,.lb-tv .lb-invite {text-align:center;font-size:1em}
   .lb-tv .lb-seat {width:calc(100% / var(--columns));max-width:32%;height:50%}
   .lb-tv .lb-single .lb-seat {height:87%;max-width:40%}
@@ -380,3 +380,14 @@
 @container lobby (height < 485px) and (width >= 805px) {
   .lb-player .lb-wrap {min-height:440px;font-size:15px}
 }
+
+.lb-ticket .lb-invite {
+  display:inline-flex; align-items:center; justify-content:center;
+  justify-self:start; color:var(--ink); background:var(--mint);
+  border:.12em solid var(--ink); border-radius:.65em;
+  font:600 .93em/1.15 Kanit,sans-serif; padding:.4em .85em;
+  min-height:2.25em; margin-top:.15em; box-shadow:0 .13em var(--ink);
+}
+.lb-ticket .lb-invite:active {transform:translateY(.1em)}
+.lb-ticket .lb-invite:disabled {background:var(--gold)}
+.lb-ticket button:focus-visible {outline:3px solid #6b4599}

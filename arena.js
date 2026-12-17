@@ -26,7 +26,10 @@
     `<path d="M5 13h54v32H38L24 56V45H5Z"/><path d="M17 29h.5M32 29h.5M47 29h.5" stroke-width="7"/>`,
     `<path d="M29 6h14l-6 34h-9Z" fill="#ffbd35"/><circle cx="31" cy="53" r="6" fill="#ffbd35"/><path d="M9 15l9 10M56 14l-9 10" stroke="#ffe68f"/>`,
     `<rect x="18" y="6" width="28" height="52" rx="6" fill="#7ae1f7" transform="rotate(10 32 32)"/>
-     <path d="M35 12h4m-14 39h4M12 12q-10 12-6 22M55 27q7 13-4 23" fill="none"/>`
+     <path d="M35 12h4m-14 39h4M12 12q-10 12-6 22M55 27q7 13-4 23" fill="none"/>`,
+    `<rect x="6" y="10" width="52" height="38" rx="6" fill="#84efcc"/>
+     <path fill="none" d="m24 20-10 9 10 9m16-18 10 9-10 9m-5-22-6 25"/>
+     <path d="M3 48h58v6H3Z"/>`
   ];
   const tomato = `<path fill="#ff381b" d="M32 15C-9 3-4 60 32 58C68 60 73 3 32 15Z"/>
     <path fill="#6bda50" d="M32 14 24 4l-4 6-9-1 10 9-6 8 15-5 9 7-1-9 16-5-12-2 1-7Z" stroke-width="3"/>

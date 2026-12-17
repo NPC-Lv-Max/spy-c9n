@@ -233,3 +233,17 @@ input[name=code]{font:bold 28px Plex;letter-spacing:.12em;text-align:center;text
  *,*:before,*:after{animation:none!important;transition:none!important}
 }
 
+.pick.locked:has(:disabled){opacity:.8}
+.pick.locked .portrait{filter:grayscale(.85) brightness(.65)}
+.pick.locked .pick-label{color:var(--gold)}
+.quest{
+ --tint:var(--gold);
+ border:1px solid var(--tint);border-radius:14px;
+ padding:.6em .85em;text-align:left;color:#ffefdb;
+ font:400 14px/1.4 Kanit,sans-serif;background:#282038;
+}
+.quest.complete{--tint:#83f2d6;background:#152f33}
+.quest b{display:block;color:var(--tint);font-size:1.1em}
+.quest b span{float:right;font:700 14px Plex,monospace}
+.fin-hero .quest{display:flex;align-items:center;gap:.7em;margin-top:1em}
+.fin-hero .quest .portrait{width:3em;height:3em;flex:none}

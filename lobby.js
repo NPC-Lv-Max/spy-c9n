@@ -22,11 +22,11 @@
     root.replaceChildren(box);
     box.innerHTML = `
       <div class="lb-wrap">
-        <button class="lb-ticket" type="button" aria-label="ขยาย QR สำหรับเข้าห้อง">
+        <div class="lb-ticket">
           <span class="lb-code">รหัสห้อง<b></b></span>
-          <span class="lb-qr"><img class="qr" alt="QR เข้าห้อง">${icon('expand')}</span>
-          <span class="lb-invite">สแกนเข้าห้อง</span>
-        </button>
+          <button class="lb-qr" type="button" aria-label="ขยาย QR สำหรับเข้าห้อง"><img class="qr" alt="QR เข้าห้อง">${icon('expand')}</button>
+          <button class="lb-invite" type="button" data-do="copy" aria-live="polite">คัดลอกรหัสห้อง</button>
+        </div>
         <div class="lb-main">
           <div class="lb-title">
             <h2>ห้องรอ <span class="lb-count"></span></h2>
@@ -59,7 +59,7 @@
     find('.lb-code b').textContent = zoom.querySelector('b').textContent = state.code;
     find('.qr').src = url;
     zoom.querySelector('img').src = url;
-    find('.lb-ticket').onclick = () => zoom.showModal();
+    find('.lb-qr').onclick = () => zoom.showModal();
     zoom.onclick = () => zoom.close();
     return {
       box, key: [state.me, state.code].join('/'), crew: find('.lb-crew'), seats: new Map(),

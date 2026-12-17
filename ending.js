@@ -40,12 +40,15 @@
     return `<div class="fin-actor fin-${variant}" style="${placement}"><img src="${src}" alt="">${extra}</div>`;
   }
 
-  function countdown(caught) {
+  function countdown(caught, result) {
+    const knownSpy = caught && result.spies.includes(caught.id);
+    const caption = result.guess ? 'สายลับทายถูกไหม?' :
+      knownSpy ? 'หมดเวลาทายแล้ว!' : caught ? 'ทีมโหวตถูกคนไหม?' : 'ผลโหวตออกแล้ว!';
     return `<div class="fin-count" aria-hidden="true">
       <div class="fin-spot"></div>
-      <div class="fin-mystery">${caught ? actor(caught,'suspect') : '<img src="assets/brand/icon.svg" alt="">'}</div>
+      <div class="fin-mystery">${caught ? actor(caught,knownSpy?'identified':'suspect') : '<img src="assets/brand/icon.svg" alt="">'}</div>
       <div class="fin-ticks"><b>3</b><b>2</b><b>1</b></div>
-      <div class="fin-who">${caught ? esc(caught.name)+' คือใคร?' : 'ใครคือสายลับ?'}</div>
+      <div class="fin-who">${caption}</div>
     </div>`;
   }
 
@@ -131,7 +134,7 @@
     const palette = scores ? 'fin-scores' : s.result.spyWin ? 'fin-spy' : 'fin-staff';
     root.innerHTML = `
       <div class="fin-screen ${tv?'fin-tv':'fin-phone'} ${palette}">
-        ${scores?'':countdown(caught)}
+        ${scores?'':countdown(caught,s.result)}
         <div class="fin-layout">
           <div class="fin-hero">${scores?honors(s,get,list):reveal(list,s.result,get,caught)}</div>
           ${sheet(s,list,scores)}
