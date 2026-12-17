@@ -11,7 +11,7 @@
   background: #100f1b;
   user-select: none;
   -webkit-user-select: none;
-  --home-top: max(env(safe-area-inset-top), 14px);
+  --home-top: max(env(safe-area-inset-top), 11px);
   --home-bottom: max(env(safe-area-inset-bottom), 4dvh);
   --home-btn: clamp(2px, .2vw, 5px);
 }
@@ -162,13 +162,14 @@
   z-index: -1;
 }
 .home-key .home-symbol { width: 1.45em; flex-shrink: 0; transition: transform .22s; }
-.home-key .home-chevron { width: .55em; opacity: .7; }
+.home-key .home-chevron { width: .55em; opacity: .7; transition: transform .2s, opacity .2s; }
 .home-key:focus-visible { outline: 3px solid #ffdb58; outline-offset: 5px; }
 @media (hover:hover) {
   .home-key:hover { transform: translateY(-.15em); filter: brightness(1.07); }
   .home-key:hover .home-symbol { transform: rotate(-9deg) scale(1.08); }
+  .home-key:hover .home-chevron { transform: translateX(.2em); opacity: 1; }
 }
-.home-key:active { transform: translateY(.17em); filter: brightness(1.03); }
+.home-key:active { transform: translateY(.17em); filter: brightness(1.03); box-shadow: inset 0 .13em .17em #20142a30, 0 .05em #0d0a19; }
 @keyframes home-sheen { 0%, 60% {background-position: 105% 0} 77%, 100% {background-position: -10% 0} }
 @keyframes home-title-in { from { transform: rotate(-7deg) scale(.82); opacity: 0; } }
 
@@ -176,7 +177,7 @@
   .home-art { mask-image: linear-gradient(to right, transparent, #000 8% 92%, transparent); }
 }
 @media (max-aspect-ratio: 13/10) {
-  .home-title { width: min(67vw, 65dvh); }
+  .home-title { top: max(15.5%, min(20%, 130px)); width: min(60vw, 56dvh); }
   .home-title p { font-size: min(3.7vw, 3.3dvh); }
   .home-menu {
     display: grid;
@@ -187,7 +188,7 @@
 }
 @media (max-aspect-ratio: 4/5) {
   .home-stage { min-height: 530px; }
-  .home-art { top: 43%; width: 107%; }
+  .home-art { top: 44%; width: 105%; }
   .home-title { width: min(85vw, 49dvh); top: 20%; }
   .home-title p { font-size: min(5.3vw, 3.1dvh); }
   .home-menu {
@@ -201,11 +202,25 @@
   .home-key.home-tv, .home-key.home-rules { font-size: .75em; }
   .home-key .home-chevron { position: absolute; right: 1em; }
 }
+@media (max-aspect-ratio: 1/2) {
+  .home-art { top: 46%; }
+  .home-title { top: 21.5%; }
+  .home-menu { bottom: max(calc(env(safe-area-inset-bottom) + 14px), 7dvh); }
+}
+@media (max-width: 590px) and (min-aspect-ratio: 4/5) {
+  .home-studio { display: none; }
+  .home-title { top: 16%; width: min(55%, calc(100% - 218px)); }
+}
 @media (max-height: 500px) and (orientation: landscape) {
   .home-studio { display: none; }
   .home-title p { display: none; }
-  .home-title { top: 11%; width: 56dvh; }
+  .home-title { top: 11%; width: min(56dvh, calc(100% - 218px)); }
   .home-menu { bottom: max(calc(env(safe-area-inset-bottom) + 5px), 2.7dvh); }
+}
+@media (max-width: 540px) and (min-aspect-ratio: 13/10) {
+  .home-menu { gap: .3em; font-size: min(2.95vw, 14px); }
+  .home-key { min-width: auto; padding-inline: .48em; }
+  .home-key.home-tv, .home-key.home-rules { padding-inline: .62em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-stage *, .home-stage *::after, .home-stage *::before {
@@ -213,6 +228,67 @@
     transition: none !important;
   }
 }
-.home-sleep,.home-glint,.home-steam,.home-code,.home-monitors,.home-lamps{animation:glow 2.4s ease-in-out infinite alternate}
-@keyframes glow{from{opacity:.05}to{opacity:.85}}
-.home-bug{animation:glow 1s infinite alternate}
+
+/* The paths on the glass and desks follow the highlights in night.png. */
+.home-sleep path { animation: home-snore 3.3s ease-in-out infinite; opacity: 0; }
+.home-sleep path:nth-child(2) { animation-delay: .48s; }
+.home-sleep path:nth-child(3) { animation-delay: .96s; }
+@keyframes home-snore {
+  0%, 40%, 100% { opacity: 0; }
+  15%, 23% { opacity: .97; }
+}
+.home-steam path {
+  stroke-dasharray: 24 84;
+  stroke-dashoffset: 26;
+  opacity: 0;
+  animation: home-steam 3.4s ease-out infinite;
+}
+.home-steam path:nth-child(2) { animation-delay: -1.85s; animation-duration: 4.3s; }
+.home-steam path:nth-child(3) { animation-delay: -1.24s; }
+@keyframes home-steam {
+  0% { opacity: 0; stroke-dashoffset: 26; }
+  24% { opacity: .58; }
+  72% { opacity: .15; }
+  100% { opacity: 0; stroke-dashoffset: -87; }
+}
+.home-star { animation: home-star 6.1s infinite; opacity: 0; }
+@keyframes home-star {
+  0%, 15%, 100% { transform: rotate(-30deg) scale(.05); opacity: 0; }
+  6% { transform: rotate(0deg) scale(1.05); opacity: .85; }
+  14% { transform: rotate(30deg) scale(.2); opacity: 0; }
+}
+.home-radiance { opacity: .25; animation: home-lamps 4.6s ease-in-out alternate infinite; }
+@keyframes home-lamps { from { opacity: .14; } to { opacity: .45; } }
+.home-glint { opacity: .3; animation: home-glint 3.8s ease-in-out alternate infinite; }
+@keyframes home-glint { from { opacity: .02; } to { opacity: .99; } }
+.home-neon { stroke-dasharray: 16 108; animation: home-wire 4.75s linear infinite; }
+@keyframes home-wire { from { stroke-dashoffset: 17; } 61%,100% { stroke-dashoffset: -105; } }
+.home-monitors { opacity: .1; animation: home-monitor 4.9s steps(2,end) infinite; }
+@keyframes home-monitor {
+  0%,13%,30%,65%,100% { opacity: .05; }
+  17%,33%,56%,72% { opacity: .34; }
+  21%,42%,54%,80% { opacity: .13; }
+}
+.home-code { opacity: .82; animation: home-code 6s steps(18) infinite; }
+@keyframes home-code {
+  0% { clip-path: inset(0 0 100% 0) fill-box; }
+  75%,93% { clip-path: inset(0) fill-box; opacity: .8; }
+  100% { clip-path: inset(0) fill-box; opacity: .05; }
+}
+.home-code path:last-child { animation: home-cursor .78s steps(1,end) infinite; }
+@keyframes home-cursor { from { opacity: 1; } 50% { opacity: 0; } }
+.home-bug { animation: home-bug 7s steps(1,end) infinite; }
+.home-success { opacity: 0; animation: home-ok 7s steps(1,end) infinite; }
+.home-fix { animation: home-popup 7s cubic-bezier(.24,.7,.44,1) infinite; }
+@keyframes home-bug { 0% {opacity: 1} 42% {opacity: 0} }
+@keyframes home-ok { 0% {opacity: 0} 42% {opacity: 1} }
+@keyframes home-popup {
+  0%, 80%, 100% { transform: scale(.01); opacity: 0; }
+  6%, 45% { transform: scale(1.09); opacity: 1; }
+  11%, 38%, 51%, 68% { transform: scale(1); opacity: 1; }
+  41% { transform: scale(.85); opacity: 1; }
+}
+.home-call path { animation: home-ring 5.8s infinite; opacity: 0; }
+.home-call path:nth-child(2) { animation-delay: .2s; }
+@keyframes home-ring { 0%,10%,20%,100% { opacity: 0; } 5%,15% { opacity: .9; } }
+

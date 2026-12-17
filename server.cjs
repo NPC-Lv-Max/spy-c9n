@@ -10,7 +10,7 @@ const QRCode = require('qrcode');
 const { Server } = require('socket.io');
 const game = require('./game.cjs');
 
-const publicFiles = new Set(['play.html', 'play.css', 'play.js', 'home.js', 'home.css', 'arena.js', 'arena.css', 'ending.js', 'ending.css']);
+const publicFiles = new Set(['sound.js', 'lobby.css', 'lobby.js', 'play.html', 'play.css', 'play.js', 'home.js', 'home.css', 'arena.js', 'arena.css', 'ending.js', 'ending.css']);
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -325,9 +325,15 @@ function createServer({
       requireValue(s && id, 'จอกลางไม่มีสิทธิ์ควบคุมเกม');
       const {room} = s;
       maintain(s, now);
-      if (msg.type === 'profile' || msg.type === 'kick') {
+      if (msg.type === 'profile' || msg.type === 'kick' || msg.type === 'seat') {
         requireValue(room.phase === 'lobby', 'เปลี่ยนได้เฉพาะในห้องรอ');
-        if (msg.type === 'profile') {
+        if (msg.type === 'seat') {
+          const to = room.players.findIndex(p => p.id === msg.target);
+          const from = room.players.findIndex(p => p.id === id);
+          requireValue(to >= 0 && from >= 0, 'ที่นั่งเปลี่ยนแล้ว กรุณาเลือกอีกครั้ง');
+          const [me] = room.players.splice(from, 1);
+          room.players.splice(to, 0, me);
+        } else if (msg.type === 'profile') {
           Object.assign(room.players.find(p => p.id === id), profile(room, msg, id));
         } else {
           requireValue(id === room.host, 'เฉพาะเจ้าของห้องเท่านั้น');

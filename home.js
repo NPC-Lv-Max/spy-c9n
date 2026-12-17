@@ -58,12 +58,12 @@
           <circle cx="113" cy="370" r="72"/>
         </g>
         ${lights.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="2" fill="#ffcf83" class="home-glint" style="animation-delay:-${(i*1.281).toFixed(2)}s"/>`).join('')}
-        <path class="home-neon" d="M1551 195Q1573 203 1576 172M1518 219Q1529 291 1578 242"
+        <path class="home-neon" d="M1550 195Q1575 199 1576 178M1526 220Q1515 282 1576 247"
           stroke="#ffc37e" stroke-width="3" pathLength="100"/>
         <g stroke="#fff5c6" stroke-width="3" class="home-sleep">
-          <path d="m1049 378 9-5-4 10 8-4"/>
-          <path d="m1059 365 14-7-7 16 12-6"/>
-          <path d="m1076 346 17-7-7 18 13-5"/>
+          <path d="m1050 377 7-4-4 9 7-4"/>
+          <path d="m1059 362 12-5-7 14 12-5"/>
+          <path d="m1074 346 15-6-8 17 14-5"/>
         </g>
         <g stroke="#ffebc8" class="home-steam">
           <path stroke-width="3" d="M1511 421C1513 401 1556 402 1534 389S1556 373 1530 357S1534 339 1538 332" pathLength="100"/>
@@ -71,7 +71,7 @@
           <path stroke-width="3" d="M612 511C611 497 627 492 615 484S604 466 615 452" pathLength="100"/>
         </g>
         <g fill="url(#home-screen)" class="home-monitors">
-          <ellipse cx="961" cy="451" rx="78" ry="65"/>
+          <ellipse cx="697" cy="461" rx="78" ry="65"/>
           <ellipse cx="821" cy="704" rx="82" ry="33"/>
           <ellipse cx="538" cy="699" rx="72" ry="48"/>
           <ellipse cx="1110" cy="677" rx="76" ry="49"/>
@@ -82,7 +82,7 @@
           <path d="M875 737h21m-17 14h19m-31 14h11" stroke="#ffd866"/>
           <path stroke="#fff3db" d="M866 774v11"/>
         </g>
-        <g class="home-debug" transform="translate(728 307) rotate(-8)">
+        <g class="home-debug" transform="translate(764 351) rotate(-8)">
           <g class="home-fix">
             <path fill="#19182a" stroke="#fff4dc" stroke-width="3.5" d="M0-29Q0-37 8-37H78Q86-37 86-29V8Q86 16 78 16H24L8 29L10 16Q0 16 0 8Z"/>
             <g class="home-bug" stroke="#ff805d" stroke-width="4">

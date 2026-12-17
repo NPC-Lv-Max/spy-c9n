@@ -95,6 +95,7 @@
         node.style.setProperty('--side',x>76 ? -1 : 1);
       }
       tag.style.top = (near ? 92.7 : 52+3*curve)+'%';
+      tag.style.maxWidth = Math.min(2*Math.min(x,100-x)-1.4,spread/(count-1)-1,26)+'cqw';
       const [cx,cy,d,w] = frames[avatar-1];
       const actor = element(slot, 'div', 'ar-actor');
       const portrait = element(actor, 'img', 'ar-portrait');
@@ -144,9 +145,8 @@
       move([{transform:'rotate(0)'},{transform:'rotate(-11deg)'},{transform:'rotate(5deg)'},{transform:'rotate(0)'}],400,520);
     } else if(emoji==='💨') {
       const side = x>75 ? -1 : 1;
-      layer.style.transformOrigin = side>0 ? 'left center' : 'right center';
-      const pose = n => `translate(${side>0?'0':'-100%'},-36%) scaleX(${n*side})`;
-      if(side<0) layer.style.transformOrigin = 'left center';
+      layer.style.transformOrigin = 'left center';
+      const pose = n => `translateY(-36%) scaleX(${n*side})`;
       show([{transform:pose(.05)},{transform:pose(1.65)},{transform:pose(1.5)},{transform:pose(.03)}]);
     } else if(emoji==='🐛' || emoji==='👀') {
       const path = Array.from({length:33},(_,i)=>{
@@ -180,16 +180,23 @@
     const byId = id => state.players.find(p=>p.id===id);
     const active = byId(state.asker);
     const respondent = byId(state.target);
-    stage.asker.textContent = active?.name || '';
-    stage.target.textContent = respondent?.name || '';
-    stage.verb.textContent = respondent ? 'ถาม  →' : 'เลือกคนที่จะถามบนมือถือ';
+    if (stage.asker.textContent !== active?.name || stage.target.textContent !== (respondent?.name || '')) {
+      stage.asker.textContent = active?.name || '';
+      stage.target.textContent = respondent?.name || '';
+      stage.verb.textContent = respondent ? 'ถาม  →' : 'เลือกคนที่จะถามบนมือถือ';
+      stage.verb.parentNode.classList.toggle('ar-small', (active?.name.length||0) + (respondent?.name.length||0)>30);
+    }
     for(const p of state.players) {
       const seat = stage.seats.get(p.id);
       const role = p.id===state.asker ? 'ask' : p.id===state.target ? 'answer' : '';
       for(const el of [seat.slot,seat.beam,seat.tag,seat.fx]) {
         if(el.dataset.role!==role) el.dataset.role = role;
       }
-      seat.tag.textContent = p.name;
+      if (seat.tag.textContent !== p.name) {
+        seat.tag.textContent = p.name;
+        seat.tag.title = p.name;
+        seat.tag.classList.toggle('ar-long',p.name.length>10);
+      }
       seat.tag.classList.toggle('ar-away', !p.online);
       seat.slot.classList.toggle('ar-away', !p.online);
     }
