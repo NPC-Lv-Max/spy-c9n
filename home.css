@@ -19,7 +19,7 @@
   content: "";
   position: absolute;
   inset: -36px;
-  background: linear-gradient(#10122270, #1b142dc0), url(assets/scenes/meeting.png) center/cover;
+  background: linear-gradient(#10122270, #1b142dc0), url(assets/scenes/night.png) center/cover;
   filter: blur(20px);
   z-index: -2;
 }
