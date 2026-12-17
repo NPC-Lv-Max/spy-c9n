@@ -9,6 +9,7 @@ const { pipeline } = require('node:stream');
 const QRCode = require('qrcode');
 const { Server } = require('socket.io');
 const game = require('./game.cjs');
+const { TV_HOST } = game;
 
 const publicFiles = new Set(['cast.js', 'sound.js', 'lobby.css', 'lobby.js', 'play.html', 'play.css', 'play.js', 'home.js', 'home.css', 'arena.js', 'arena.css', 'ending.js', 'ending.css']);
 const types = {
@@ -154,6 +155,7 @@ function createServer({
           p.online = false;
           s.offline[p.id] = now;
         }
+        if (s.room.host === TV_HOST) s.offline[TV_HOST] = now;
         rooms.set(s.room.code, s);
       }
     }
@@ -184,12 +186,18 @@ function createServer({
     client.data = {};
     if (reason) client.emit('removed', reason);
   }
+  function tvOnline(s) {
+    return s.room.host === TV_HOST && s.offline[TV_HOST] === undefined;
+  }
   function transfer(s, now, force = false) {
+    if (tvOnline(s)) return false;
     const {room, offline} = s;
     if (room.players.some(p => p.id === room.host && p.online)) return false;
     if (!force && now - offline[room.host] < hostGrace) return false;
     const candidate = room.players.find(p => p.online);
     if (!candidate) return false;
+    delete s.hashes[TV_HOST];
+    delete offline[TV_HOST];
     room.host = candidate.id;
     return true;
   }
@@ -200,7 +208,7 @@ function createServer({
     if (s.room.host === id) {
       s.room.host = s.room.players.find(p => p.online)?.id ?? s.room.players[0]?.id;
     }
-    if (!s.room.players.length) expire(s);
+    if (!s.room.players.length && s.room.host !== TV_HOST) expire(s);
   }
   function expire(s) {
     for (const client of s.clients) unlink(client, 'ห้องนี้ปิดแล้ว');
@@ -215,16 +223,21 @@ function createServer({
     const p = s.room.players.find(p => p.id === id);
     const now = Date.now();
     s.lastActive = now;
-    if (intentional && s.room.phase === 'lobby') dropSeat(s, id);
+    if (id === TV_HOST) {
+      if (intentional && !s.room.players.length) return expire(s);
+      s.offline[id] = now;
+      if (intentional) delete s.hashes[id];
+      transfer(s, now, intentional);
+    } else if (intentional && s.room.phase === 'lobby') dropSeat(s, id);
     else if (p) {
       p.online = false;
       s.offline[id] = now;
       transfer(s, now, intentional);
     }
-    if (s.room.players.length) broadcast(s, now);
+    if (rooms.has(s.room.code)) broadcast(s, now);
   }
   function maintain(s, now) {
-    if (now - s.lastActive > ttl && !s.room.players.some(p => p.online)) return expire(s);
+    if (!tvOnline(s) && now - s.lastActive > ttl && !s.room.players.some(p => p.online)) return expire(s);
     let changed = game.tick(s.room, now);
     if (s.room.phase === 'lobby') {
       for (const p of s.room.players) {
@@ -234,7 +247,7 @@ function createServer({
         }
       }
     }
-    if (s.room.players.length && (transfer(s, now) || changed)) broadcast(s, now);
+    if (rooms.has(s.room.code) && (transfer(s, now) || changed)) broadcast(s, now);
   }
   const clock = setInterval(() => {
     const now = Date.now();
@@ -293,17 +306,19 @@ function createServer({
       s.hashes[player.id] = digest(token);
       return {...attach(s, player.id), token};
     }
-    on('create', msg => {
+    function createRoom(msg, tv) {
       free();
       requireValue(rooms.size < 500, 'ห้องเต็มระบบแล้ว ลองอีกครั้งภายหลัง');
       let code;
       do { code = 'CP' + String(randomInt(10000)).padStart(4,'0'); } while (rooms.has(code));
-      const p = {...checkProfile({players:[]}, msg), id:opaque(9), online:true};
-      const s = session({code, host:p.id, players:[p]});
+      const p = tv ? {id:TV_HOST} : {...checkProfile({players:[]}, msg), id:opaque(9), online:true};
+      const s = session({code, host:p.id, players:tv ? [] : [p]});
       game.init(s.room);
       rooms.set(code, s);
       return add(s,p);
-    });
+    }
+    on('create', msg => createRoom(msg, false));
+    on('createTV', msg => createRoom(msg, true));
     on('inspect', msg => {
       const {room} = find(msg.code);
       return {code:room.code, taken:room.players.map(p=>p.avatar), phase:room.phase};
@@ -320,6 +335,12 @@ function createServer({
     on('tv', msg => {
       free();
       const s = find(msg.code);
+      if (s.room.host === TV_HOST && typeof msg.token === 'string' && digest(msg.token) === s.hashes[TV_HOST]) {
+        for (const c of s.clients) {
+          if (c.data.id === TV_HOST) unlink(c, 'เปิดจอเจ้าของห้องในหน้าต่างอื่นแล้ว');
+        }
+        return {...attach(s, TV_HOST), token:msg.token};
+      }
       return attach(s, null);
     });
     on('resume', msg => {
@@ -345,6 +366,9 @@ function createServer({
       requireValue(s && id, 'จอกลางไม่มีสิทธิ์ควบคุมเกม');
       const {room} = s;
       maintain(s, now);
+      if (id === TV_HOST) {
+        requireValue(room.host === TV_HOST && !['profile','seat'].includes(msg.type), 'จอทีวีใช้คำสั่งนี้ไม่ได้');
+      }
       if (msg.type === 'profile' || msg.type === 'kick' || msg.type === 'seat') {
         requireValue(room.phase === 'lobby', 'เปลี่ยนได้เฉพาะในห้องรอ');
         if (msg.type === 'seat') {

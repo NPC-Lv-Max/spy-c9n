@@ -136,3 +136,4 @@
 @media (prefers-reduced-motion: reduce) {
   .ar-stage * {animation:none!important; transition:none!important}
 }
+.ar-stage:has(.tv-turn) .ar-call {max-width:65%}

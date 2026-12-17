@@ -18,6 +18,9 @@ function ensure(ok, message = 'ทำรายการนี้ไม่ได�
 }
 
 const { locations, questions, customRoles } = require('./content.cjs')
+// A reserved id outside the player id format. Only the authenticated TV socket can act as this id.
+const TV_HOST = 'tv-host'
+const TV_COMMANDS = new Set(['settings', 'start', 'reset', 'next', 'scores', 'answered', 'skip'])
 const EMOJI = ['🤨', '😂', '🍅', '💨', '👀', '❤️', '🚨', '🐛']
 const BALLOT_MS = 850
 
@@ -252,7 +255,7 @@ function talkAction(room, id, msg, now) {
     case 'skip': {
       ensure(id === room.host && !g.target && !room.players.some(p => p.id === g.asker && p.online))
       const choices = eligible(room)
-      g.asker = choices.length ? choices[randomInt(choices.length)] : id
+      g.asker = choices.length ? choices[randomInt(choices.length)] : room.players.find(p => p.online)?.id ?? g.asker
       g.previous = null
       return
     }
@@ -277,7 +280,9 @@ function talkAction(room, id, msg, now) {
 function action(room, id, msg, now = Date.now()) {
   ensure(msg && typeof msg.type === 'string', 'คำสั่งไม่ถูกต้อง')
   const player = room.players.find(p => p.id === id)
-  ensure(player && player.online, 'กรุณาเข้าห้องก่อน')
+  if (id === TV_HOST) {
+    ensure(room.host === TV_HOST && TV_COMMANDS.has(msg.type), 'จอทีวีใช้คำสั่งนี้ไม่ได้')
+  } else ensure(player && player.online, 'กรุณาเข้าห้องก่อน')
   const before = room.phase
   tick(room, now)
   ensure(before === room.phase, 'หมดเวลาสำหรับขั้นตอนนี้แล้ว')
@@ -340,6 +345,7 @@ function view(room, id, now = Date.now()) {
   const players = room.players.map(({ id, name, avatar, online, ready }) =>
     ({ id, name, avatar, online, ready: !!ready, score: room.stats[id]?.score ?? 0 }))
   const out = { code, host, me, players, phase, now, deadline, round, settings, locations: pool(settings) }
+  if (id === TV_HOST && host === TV_HOST) out.tvHost = true
   if (me && ['cards', 'talk', 'vote', 'count', 'tie', 'last'].includes(phase)) {
     const spy = g.spies.includes(me)
     out.secret = {
@@ -384,4 +390,4 @@ function view(room, id, now = Date.now()) {
   return out
 }
 
-module.exports = { init, action, tick, view }
+module.exports = { TV_HOST, init, action, tick, view }

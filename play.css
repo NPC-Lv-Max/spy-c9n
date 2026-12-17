@@ -247,3 +247,6 @@ input[name=code]{font:bold 28px Plex;letter-spacing:.12em;text-align:center;text
 .quest b span{float:right;font:700 14px Plex,monospace}
 .fin-hero .quest{display:flex;align-items:center;gap:.7em;margin-top:1em}
 .fin-hero .quest .portrait{width:3em;height:3em;flex:none}
+.tv-create{padding:0 1em 1.2em;background:#231b31;border:1px solid #ffc45188;border-radius:16px}
+.tv-create p{margin:.45em 0 1em}
+.ar-stage .tv-turn{position:absolute;right:1%;top:1%;font-size:min(1.35cqw,2.9cqh);min-height:2.6em;z-index:5}

@@ -38,7 +38,7 @@ function until(client, predicate, label) {
 }
 
 async function setup(t, count, dataDir = 'off') {
-  const options = {dataDir, hostGrace:500}
+  const options = {dataDir, hostGrace:500, publicUrl:'http://room.test'}
   let server, url
   async function restart() {
     if (server) await server.close()
@@ -322,4 +322,113 @@ test('server restart · resume original identity, cards and discussion deadline'
   } finally {
     fs.rmSync(dir, {recursive:true, force:true})
   }
+})
+
+test('Seabus · badge only after a completed round, private and valid across restarts', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),'spy-quest-'))
+  const {code,host,players,tv,connect,start,talk,phase,restart}=await setup(t,4,dir)
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  const profile={name:'ซีบัส',avatar:12}
+  await send(connect(),'create',profile,false)
+  await send(connect(),'join',{code,...profile},false)
+  await forbid(host,'profile',profile)
+  await start(1)
+  await act(host,'reset')
+  await phase('lobby')
+  assert.equal(host.state.seabus,undefined)
+  await start(1)
+  const {spies,location}=await talk()
+  await act(spies[0],'guess',{location})
+  await phase('reveal')
+  assert.ok(players.every(p=>p.state.seabus))
+  assert.equal(new Set(players.map(p=>p.state.seabus)).size,4)
+  assert.ok(!tv.state.seabus && tv.state.players.every(p=>!p.seabus))
+  const seabus=host.state.seabus
+  await act(host,'reset')
+  await phase('lobby')
+  await forbid(host,'profile',{...profile,seabus:'x'.repeat(56)})
+  await act(host,'profile',{...profile,seabus})
+  await forbid(players[1],'profile',{...profile,name:'ซ้ำ',seabus:players[1].state.seabus})
+  await act(host,'profile',{name:'มาย',avatar:1})
+  await send(connect(),'join',{code,...profile,seabus})
+  await restart()
+  await send(connect(),'create',{...profile,seabus})
+})
+
+test('TV owner · full capacity, private roles, join-only spectator, reconnect and handoff', async t => {
+  const {connect}=await setup(t,1)
+  const owner=connect(), spectator=connect()
+  const {code, token}=await send(owner,'createTV')
+  await until(owner,s=>s.tvHost,'TV ownership')
+  assert.equal(owner.state.me,null)
+  assert.equal(owner.state.players.length,0)
+  await send(spectator,'tv',{code,token:'wrong'})
+  await forbid(spectator,'settings',{settings:owner.state.settings})
+  await forbid(owner,'start')
+  await forbid(owner,'profile',{name:'ปลอม',avatar:1})
+  await forbid(owner,'ready',{ready:true})
+  const guest=connect()
+  const {id}=await send(guest,'join',{code,name:'แขก',avatar:1})
+  await act(owner,'kick',{target:id})
+  await until(owner,s=>s.players.length===0,'empty room')
+  const players=[]
+  for(let avatar=1;avatar<=11;avatar++){
+    const p=connect()
+    Object.assign(p,await send(p,'join',{code,name:'คน'+avatar,avatar}))
+    await act(p,'ready',{ready:true})
+    players.push(p)
+  }
+  await send(connect(),'join',{code,name:'เกิน',avatar:1},false)
+  await forbid(players[0],'start')
+  await forbid(spectator,'start')
+  await act(owner,'start')
+  await until(owner,s=>s.phase==='cards','TV cards')
+  await forbid(owner,'confirm')
+  for(const c of players)await act(c,'confirm')
+  await until(owner,s=>s.phase==='talk','TV talk')
+  assert.equal(owner.state.players.length,11)
+  await forbid(owner,'early')
+  await forbid(owner,'guess',{location:owner.state.locations[0]})
+  await forbid(owner,'vote',{target:players[0].id})
+  const spy=players.find(c=>c.state.secret.spy)
+  const place=players.find(c=>!c.state.secret.spy).state.secret.location
+  await act(spy,'guess',{location:place})
+  await until(owner,s=>s.phase==='reveal','TV reveal')
+  await act(owner,'scores')
+  await act(owner,'next')
+  await act(owner,'reset')
+  for(const state of [...owner.states,...spectator.states]){
+    assert.equal(state.me,null)
+    assert.ok(!state.secret&&!state.seabus&&!state.token)
+  }
+  assert.ok(!spectator.states.some(s=>s.tvHost))
+  owner.socket.disconnect()
+  const resumed=connect()
+  await send(resumed,'tv',{code,token})
+  await until(resumed,s=>s.tvHost,'TV reconnect')
+  await act(resumed,'settings',{settings:resumed.state.settings})
+  resumed.socket.disconnect()
+  await until(spectator,s=>s.host===players[0].id,'TV host handoff')
+  const stale=connect()
+  await send(stale,'tv',{code,token})
+  await forbid(stale,'start')
+  await act(players[0],'settings',{settings:players[0].state.settings})
+})
+
+test('TV owner · empty room survives restart and QR opens a player link without owner credentials',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'spy-tv-'))
+  const {url,connect,restart}=await setup(t,1,dir)
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  const controller=connect()
+  const {code,token}=await send(controller,'createTV')
+  const qr=await fetch(url+'/qr/'+code+'.svg')
+  const expected=await require('qrcode').toString('http://room.test/?room='+code,{type:'svg',margin:4,errorCorrectionLevel:'M'})
+  assert.equal(await qr.text(),expected)
+  await restart()
+  assert.ok(!fs.readFileSync(path.join(dir,'rooms.json'),'utf8').includes(token))
+  const owner=connect()
+  await send(owner,'tv',{code,token})
+  await until(owner,s=>s.tvHost&&s.players.length===0,'restored TV')
+  await send(owner,'leave')
+  await send(connect(),'inspect',{code},false)
 })

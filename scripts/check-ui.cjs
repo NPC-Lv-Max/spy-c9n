@@ -151,6 +151,92 @@ async function profile(p, name, n) {
     .click();
   await p.locator('#profileForm button:not([type=button])').click();
 }
+async function checkTVFooter(screen) {
+  const last = await screen.locator('.fin-row').last().boundingBox();
+  const button = await screen
+    .locator('.fin-action button')
+    .first()
+    .boundingBox();
+  assert.ok(last.y + last.height <= button.y, 'controls cover the last score');
+  assert.ok(button.y + button.height <= screen.viewportSize().height);
+}
+
+async function checkTVHost() {
+  const screen = await page('owner', false);
+  await menu(screen, 'tv');
+  await shot(screen, 'owner-menu');
+  await click(screen, 'createTV');
+  await screen.waitForURL(/tv=CP/);
+  const code = new URL(screen.url()).searchParams.get('tv');
+  await screen.locator('.lb-empty.lb-admin').waitFor();
+  await shot(screen, 'owner-empty');
+  await screen.reload();
+  await screen.locator('.lb-empty.lb-admin').waitFor();
+  await screen.locator('.lb-qr').click();
+  await screen.locator('.lb-zoom[open] button').click();
+  await click(screen, 'settings');
+  await screen.locator('#settingsForm button:not([type=button])').click();
+  await host.goto(base + '/?room=' + code);
+  const pick = host.locator('input[name=avatar][value="12"]');
+  await pick.waitFor({ state: 'attached' });
+  assert.equal(await pick.isEnabled(), true);
+  await shot(host, 'unlocked');
+  await profile(host, 'ซีบัส', 12);
+  await click(host, 'ready');
+  const phones = [];
+  for (let n = 2; n <= 11; n++) phones.push(await bot(n, code));
+  await screen.locator('.lb-all').waitFor();
+  assert.equal(await screen.locator('.lb-seat').count(), 11);
+  assert.equal(await screen.locator('[data-do="ready"]').isVisible(), false);
+  await settled(screen, '.lb-seat:last-child .lb-run');
+  await shot(screen, 'owner-full');
+  await click(screen, 'start');
+  await click(host, 'confirm');
+  for (const c of phones) await c.act('confirm');
+  await screen
+    .locator('.ar-slot[data-avatar="12"]')
+    .waitFor({ state: 'attached' });
+  await poll(() => phones[0].s.phase === 'talk', 'no talk phase');
+  const st = phones[0].s;
+  const asker = phones.find((c) => c.id === st.asker);
+  if (asker) await asker.act('ask', { target: st.eligible[0] });
+  else {
+    await click(host, 'person:' + st.eligible[0]);
+    await click(host, 'ask:' + st.eligible[0]);
+  }
+  await button(screen, 'answered').waitFor();
+  await shot(screen, 'owner-talk');
+  await click(screen, 'answered');
+  await poll(() => phones[0].s.asker !== st.asker, 'TV turn change failed');
+  const spy = phones.find((c) => c.s.secret.spy);
+  const place = phones.find((c) => !c.s.secret.spy).s.secret.location;
+  if (spy) await spy.act('guess', { location: place });
+  else {
+    await click(host, 'places');
+    const answer = host.getByRole('button', { name: place, exact: true });
+    const key = await answer.getAttribute('data-do');
+    await answer.click();
+    await click(host, 'send:' + key.split(':')[1]);
+  }
+  await settled(screen, '.fin-hero h1');
+  assert.equal(await screen.locator('.quest').count(), 0);
+  await checkTVFooter(screen);
+  await shot(screen, 'owner-reveal');
+  await click(screen, 'scores');
+  await settled(screen, '.fin-hero h1');
+  await checkTVFooter(screen);
+  await shot(screen, 'owner-scores');
+  await click(screen, 'next');
+  await screen.locator('#root[data-phase=cards]').waitFor();
+  await click(screen, 'options');
+  await click(screen, 'reset');
+  await click(screen, 'clear');
+  await screen.locator('.lb-admin').waitFor();
+  console.log(
+    'PASS TV host with 11 players, QR, refresh, Seabus, controls, next + reset',
+  );
+}
+
 async function run() {
   const { port } = await server.listen(
     Number(process.env.UIPORT || 0),
@@ -178,10 +264,16 @@ async function run() {
     'on',
   );
   await menu(host, 'create');
+  assert.ok(await host.locator('input[name=avatar][value="12"]').isDisabled());
+  await shot(host, 'locked');
   await profile(host, 'พี่มาย', 1);
   await host.waitForURL(/room=CP/);
   const code = new URL(host.url()).searchParams.get('room');
   console.log('Created', code);
+  await host.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await click(host, 'copy');
+  await host.getByText('✓ คัดลอกแล้ว').waitFor();
+  assert.equal(await host.evaluate(() => navigator.clipboard.readText()), code);
   tv = await page('tv', false);
   await enter(tv, 'tv', code);
   await tv.waitForURL(/tv=CP/);
@@ -347,6 +439,9 @@ async function run() {
   await answer.click();
   await click(accused, 'send:' + guess.split(':')[1]);
   await phase('reveal');
+  assert.equal(await tv.locator('.fin-who').textContent(), 'สายลับทายถูกไหม?');
+  assert.equal(await host.locator('.quest.complete').count(), 1);
+  assert.equal(await tv.locator('.quest').count(), 0);
   assert.equal(await tv.locator('.fin-place > b').innerText(), place);
   assert.equal(await tv.locator('.fin-place strong').innerText(), place);
   assert.equal(await tv.locator('.fin-hero h1').innerText(), 'สายลับชนะ!');
@@ -355,9 +450,20 @@ async function run() {
   await click(host, 'next');
   await phase('cards', false);
   await click(host, 'options');
+  await host.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: undefined,
+      configurable: true,
+    }),
+  );
+  await host.locator('#popup [data-do=copy]').click();
+  await host.locator('#popup').getByText('✓ คัดลอกแล้ว').waitFor();
+  await host.evaluate(() => delete navigator.clipboard);
+  assert.equal(await host.evaluate(() => navigator.clipboard.readText()), code);
   await click(host, 'reset');
   await click(host, 'clear');
   await phase('lobby', false);
+  await checkTVHost();
   assert.deepEqual(errors, []);
   console.log(
     'PASS SPY.C9N 11 participants and TV, reload, private card, Q&A, emoji, vote, spy final guess, scoring, next + reset',

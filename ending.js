@@ -110,8 +110,8 @@
   }
 
   function controls(s,scores) {
-    if (s.me===null) return '';
-    if (s.me!==s.host) return '<div class="fin-wait">รอเจ้าของห้องดำเนินเกมต่อ</div>';
+    if (s.me===null && !s.tvHost) return '';
+    if (!s.tvHost && s.me!==s.host) return '<div class="fin-wait">รอเจ้าของห้องดำเนินเกมต่อ</div>';
     const button = (key,label,minor=false) =>
       `<button type="button" class="${minor?'fin-minor':''}" data-finale="${key}" ${key==="reset"?"":'data-do="'+key+'"'}>${label}</button>`;
     return `<div class="fin-action">${!scores ? button('scores','ดูคะแนนสะสม') :
@@ -133,7 +133,7 @@
     const caught = get(s.result.caught);
     const palette = scores ? 'fin-scores' : s.result.spyWin ? 'fin-spy' : 'fin-staff';
     root.innerHTML = `
-      <div class="fin-screen ${tv?'fin-tv':'fin-phone'} ${palette}">
+      <div class="fin-screen ${tv?'fin-tv':'fin-phone'} ${palette} ${s.tvHost?'fin-admin':''}">
         ${scores?'':countdown(caught,s.result)}
         <div class="fin-layout">
           <div class="fin-hero">${scores?honors(s,get,list):reveal(list,s.result,get,caught)}</div>

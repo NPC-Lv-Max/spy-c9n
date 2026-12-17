@@ -92,7 +92,7 @@
 
   function populate(room, state, host) {
     const len = state.players.length;
-    const columns = len <= 4 ? len : Math.ceil(len / 2);
+    const columns = len <= 4 ? Math.max(1,len) : Math.ceil(len / 2);
     const previous = new Map();
     for (const [id, seat] of room.seats) {
       if (state.players.some(p => p.id === id)) {
@@ -162,7 +162,7 @@
       rooms.set(root, room);
     }
     const {me, host, players, settings} = state;
-    const isHost = me !== null && me === host;
+    const isHost = !!state.tvHost || (me !== null && me === host);
     const self = players.find(p => p.id === me);
     const total = players.length;
     const count = players.filter(p => p.ready && p.online).length;
@@ -184,6 +184,11 @@
       : 'รออีก ' + (total-count) + ' คนกดพร้อมเล่น';
     room.start.hidden = room.config.hidden = !isHost;
     room.start.disabled = !canStart;
+    room.box.classList.toggle('lb-empty', total===0);
+    room.box.querySelector('h2').firstChild.textContent=state.tvHost?'ทีวี · เจ้าของห้อง ':'ห้องรอ ';
+    if(!self){
+      for(const action of ['profile','seat','ready'])room.box.querySelector('[data-do="'+action+'"]').hidden=true;
+    }
     if (self) {
       room.toggle.setAttribute('aria-pressed', String(self.ready));
       room.toggle.innerHTML = icon('check') + (self.ready ? 'ยกเลิกพร้อม' : 'พร้อมเล่น');

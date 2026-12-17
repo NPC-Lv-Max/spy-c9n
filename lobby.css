@@ -391,3 +391,22 @@
 .lb-ticket .lb-invite:active {transform:translateY(.1em)}
 .lb-ticket .lb-invite:disabled {background:var(--gold)}
 .lb-ticket button:focus-visible {outline:3px solid #6b4599}
+.lb-tv.lb-admin .lb-actions,.lb-tv.lb-admin .lb-controls {display:flex}
+.lb-tv.lb-empty .lb-crew::before {
+  content:"สแกน QR บนจอเพื่อเข้าห้อง";
+  color:var(--paper);font-size:1.6em;font-weight:600;
+  padding:.6em .9em;background:#171124df;border:.06em solid #ffc45180;
+  border-radius:.65em;text-align:center;
+}
+.lb-tv.lb-empty .lb-crew {flex-direction:column;gap:1em}
+.lb-tv.lb-empty .lb-crew::after {content:"ใช้มือถือคนละเครื่อง  •  4–11 คน";color:var(--mint);text-shadow:0 .1em .2em var(--ink)}
+@container lobby (aspect-ratio >= 1.17) {
+  .lb-tv.lb-empty .lb-wrap {grid-template-columns:34% minmax(0,1fr)}
+  .lb-tv.lb-empty .lb-ticket {width:min(100%,50cqh)}
+}
+@container lobby (aspect-ratio < 1.17) {
+  .lb-tv.lb-admin .lb-foot {flex-wrap:wrap;gap:.6em}
+  .lb-tv.lb-admin .lb-instruction {width:100%}
+  .lb-tv.lb-admin .lb-title h2 {font-size:1.1em}
+  .lb-tv.lb-admin .lb-ready {font-size:.85em}
+}

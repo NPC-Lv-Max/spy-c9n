@@ -200,3 +200,14 @@ test('endless matches avoid repeating the previous location, scoreboard can be r
   act(room, room.host, 'reset')
   assert.ok(view(room, null).players.every(p => p.score === 0 && !p.ready))
 })
+
+test('all 40 locations and custom games offer ten different plain roles',()=>{
+  const {locations,customRoles}=require('./content.cjs')
+  assert.equal(locations.length,40)
+  assert.ok(locations.find(l=>l.name==='ห้องอบรม AI').roles.includes('วิทยากร'))
+  for(const roles of [customRoles,...locations.map(l=>l.roles)]){
+    assert.equal(roles.length,10)
+    assert.equal(new Set(roles).size,10)
+    assert.ok(roles.every(role=>role.trim() && !role.includes('เปิดไมค์ค้าง')))
+  }
+})

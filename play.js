@@ -19,7 +19,8 @@ function face(n){
 const player=id=>s.players.find(p=>p.id===id);
 const name=id=>esc(player(id)?.name);
 const mine=()=>player(s.me);
-const host=()=>s.me&&s.me===s.host;
+const host=()=>s.tvHost || (s.me && s.me===s.host);
+const tvKey=code=>'spy-tv-'+code;
 const roomKey=code=>'spy-seat-'+code;
 const read=(key,storage=localStorage)=>{try{return storage.getItem(key)}catch{return null}};
 const write=(key,value,storage=localStorage)=>{try{value?storage.setItem(key,value):storage.removeItem(key)}catch{}};
@@ -94,13 +95,17 @@ function openHome(type){
  if(type==='rules')return rules();
  if(type==='create')return profile('create');
  const tv=type==='tv';
- modal(tv?'เปิดโหมดทีวี':'เข้าร่วมห้อง',`<form id="codeForm" data-mode="${type}"><p>${tv?'ใช้รหัสจากมือถือเจ้าของห้อง จอกลางไม่ใช้ที่นั่งผู้เล่น':'พิมพ์รหัสห้องจากเพื่อน เช่น CP4829'}</p>
+ modal(tv?'เปิดโหมดทีวี':'เข้าร่วมห้อง',`${tv?`
+ <div class="tv-create"><h3>ให้ทีวีเป็นเจ้าของห้อง</h3>
+ <p>เปิด QR ให้ทุกคนสแกน เล่นบนมือถือได้ครบ 11 คน คุมเกมจากคอมที่ต่อทีวี</p>
+ ${btn('createTV','สร้างห้องบนทีวี','wide','go')}</div>
+ <h3>หรือเปิดจอกลางสำหรับห้องที่มีอยู่</h3>`:''}<form id="codeForm" data-mode="${type}"><p>${tv?'ใส่รหัสเพื่อดูเกมเท่านั้น':'พิมพ์รหัสห้องจากเพื่อน เช่น CP4829'}</p>
  <label>รหัสห้อง<input autofocus name="code" required autocapitalize="characters" autocomplete="off" maxlength="6" placeholder="CP4829" /></label>
  <button class="btn">${tv?'เปิดจอกลาง':'เลือกตัวละคร'} ${ico('go')}</button></form>`)
 }
 function rules(){
  modal('วิธีเล่น',`<div class="rules"><div class="pair">${card('staff')+card('spy')}</div>
- <h3>01 · รวมทีม 4–11 คน</h3><p>ให้คนหนึ่งสร้างห้อง ที่เหลือสแกน QR หรือใส่รหัส เลือกตัวละครคนละตัวแล้วกดพร้อม เล่นบนมือถือได้เลย หรือเปิดโหมดทีวีด้วยรหัสเดียวกัน</p>
+ <h3>01 · รวมทีม 4–11 คน</h3><p>ให้คนหนึ่งสร้างห้อง ที่เหลือสแกน QR หรือใส่รหัส เลือกตัวละครคนละตัวแล้วกดพร้อม เล่นบนมือถือได้เลย หรือเลือก “เปิดโหมดทีวี” แล้วกด “สร้างห้องบนทีวี” เพื่อให้ทุกคนสแกน QR จากจอใหญ่</p>
  <h3>02 · ดูการ์ดคนเดียว</h3><p>กดค้างเพื่อดู ปล่อยเพื่อซ่อน พนักงานได้สถานที่เดียวกันแต่บทบาทต่างกัน สายลับต้องตีเนียน ถ้ามีสองคนจะรู้ว่าใครคือคู่หู</p>
  <h3>03 · คุยกันต่อหน้า</h3><p>คนเริ่มเลือกเพื่อนแล้วถามออกเสียงโดยไม่พูดชื่อสถานที่ คนตอบกด “ตอบแล้ว” เพื่อถามต่อ ห้ามถามย้อนทันที และให้คนที่ยังไม่เคยตอบได้เล่นก่อน</p>
  <h3>04 · จับโป๊ะ</h3><p>หมดเวลาหรือกดจับโป๊ะเกินครึ่ง ให้โหวตภายใน 30 วินาที ใครได้คะแนนสูงสุดจะถูกจับ ถ้าเสมอให้แก้ต่างอีก 30 วินาทีแล้วโหวตใหม่เฉพาะคนที่เสมอ หากยังเสมอ สายลับรอด</p>
@@ -141,9 +146,11 @@ async function rpc(type,data={}){
 const act=(type,payload={})=>rpc('act',{type,...payload});
 async function enter(mode,data){
  const r=await rpc(mode,data);if(!r)return false;
- session={code:r.code,token:r.token};
- if(r.token)write(roomKey(r.code),r.token);
- history.replaceState({},'',mode==='tv'?'?tv='+r.code:'?room='+r.code);
+ const tv=mode==='tv'||mode==='createTV';
+ session={code:r.code,token:r.token,tv};
+ if(tv)write(tvKey(r.code),r.token,sessionStorage);
+ else if(r.token)write(roomKey(r.code),r.token);
+ history.replaceState({},'',tv?'?tv='+r.code:'?room='+r.code);
  hide();return true
 }
 async function byCode(mode,raw){
@@ -186,11 +193,12 @@ document.addEventListener('submit',async e=>{
 socket.on('connect',async()=>{
  $('#status').textContent='';
  if(session){
- const {code,token}=session;
- if(!await enter(token?'resume':'tv',{code,token})&&socket.connected)home();
+ const {code,token,tv}=session;
+ if(!await enter(tv?'tv':'resume',{code,token})&&socket.connected)home();
  }else if(firstConnect){
  firstConnect=false;
- if(codeParams.get('tv'))await byCode('tv',codeParams.get('tv'));
+ const code=codeParams.get('tv');
+ if(code)await enter('tv',{code,token:read(tvKey(code),sessionStorage)});
  else if(codeParams.get('room'))await byCode('join',codeParams.get('room'));
  }
 });
@@ -273,7 +281,7 @@ function seats(){
 }
 function options(){
  modal('ห้อง '+s.code,`<div class="stack">
- ${s.me?'<p>'+name(s.me)+(host()?' · เจ้าของห้อง':'')+'</p>':'<p>ทีวี · จอกลาง</p>'}
+ ${s.me?'<p>'+name(s.me)+(host()?' · เจ้าของห้อง':'')+'</p>':s.tvHost?'<p>ทีวี · เจ้าของห้อง</p>':'<p>ทีวี · จอกลาง</p>'}
  <button type="button" data-do="copy" class="btn mint" aria-live="polite">คัดลอกรหัสห้อง</button>
  ${btn('rules','วิธีเล่น','light')+(document.fullscreenEnabled?btn('full',document.fullscreenElement?'ออกจากเต็มจอ':'เต็มจอ','light','full'):'')}
  ${host()&&s.round?btn('reset','จบเกมและกลับห้องรอ'):''}
@@ -281,7 +289,7 @@ function options(){
 }
 const reset=()=>confirmBox('กลับห้องรอ?','คะแนนทั้งหมดจะถูกล้าง','clear');
 function choose(id){
- if(!s.me||s.me===id||!player(id))return;
+ if((!s.me&&!(s.tvHost&&s.phase==='lobby'))||s.me===id||!player(id))return;
  if(s.phase==='lobby'&&host())return confirmBox('นำออกจากห้อง?',name(id),'kick:'+id);
  if(s.phase==='vote'&&!s.myVote&&s.candidates.includes(id)){
  return confirmBox('ยืนยันคะแนนของคุณ',`<span class="suspect">${faceOf(id)}${name(id)}</span>โหวตแล้วเปลี่ยนใจไม่ได้`,'vote:'+id,'โหวต');
@@ -307,7 +315,19 @@ function deal(zone,changed){
  (s.me?btn('confirm',done?'รอเพื่อนเปิดการ์ด':'เข้าใจแล้ว','wide','check',done):'');
 }
 function talk(zone,prev){
- if(!s.me)return window.arena(zone,s);
+ if(!s.me){
+  window.arena(zone,s);
+  if(s.tvHost){
+   const stage=zone.querySelector('.ar-stage');
+   const control=stage.querySelector('.tv-turn');
+   const key=s.target?'answered':!player(s.asker)?.online?'skip':'';
+   if(control?.dataset.do!==key){
+    control?.remove();
+    if(key)stage.insertAdjacentHTML('beforeend',btn(key,key==='answered'?'ตอบแล้ว · เปลี่ยนตา':'ข้ามคนที่ออฟไลน์','mint tv-turn'));
+   }
+  }
+  return;
+ }
  if(prev?.phase!=='talk'){
  zone.innerHTML=wrap(`<button id="hold" class="peek">${card('sealed')}<span>การ์ดลับ<small>กดค้างดูบทบาท</small></span>${ico('touch')}</button>
  <div id="turn"></div><div id="talkers" class="tiles"></div>
@@ -435,10 +455,17 @@ document.addEventListener('click',async e=>{
  try{await (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen());hide()}
  catch{toast('เบราว์เซอร์นี้เปิดเต็มจอไม่ได้')}
  return;
+ case 'createTV':{
+  const button=e.target.closest('button');
+  button.disabled=true;
+  try{await enter('createTV',{})}finally{button.disabled=false}
+  return;
+ }
  case 'rules':return rules();
  case 'options':return options();
  case 'leave':
  if(await rpc('leave')){
+ if(s?.tvHost)write(tvKey(s.code),null,sessionStorage);
  if(s?.phase==='lobby'&&s.me)write(roomKey(s.code),null);
  history.replaceState({},'','/');home()
  }

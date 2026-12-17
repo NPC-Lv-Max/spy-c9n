@@ -251,3 +251,9 @@
   .fin-count,.fin-fired,.fin-confetti,.fin-caught .fin-mask { display:none }
   .fin-tv .fin-awards strong { width:auto; white-space:normal; font-size:.8em }
 }
+.fin-admin .fin-layout{padding-bottom:6.4em}
+.fin-admin .fin-action{position:absolute;left:0;right:0;font-size:1.2em;padding:.55em 2em 1em}
+.fin-admin .fin-action button{flex:0 1 17em}
+.fin-admin .fin-sheet{font-size:1.21em}
+.fin-admin .fin-layout{grid-template-rows:minmax(0,1fr)}
+.fin-admin .fin-awards>div{font-size:1.17em;padding-block:.48em}
