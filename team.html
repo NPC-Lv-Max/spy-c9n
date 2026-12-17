@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SPY.C9N • Team 11</title>
+  <link rel="icon" href="assets/brand/icon.svg">
+  <style>
+    @font-face {
+      font-family: Kanit;
+      font-weight: 800;
+      src: url('assets/fonts/kanit-latin-800-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: Plex;
+      font-weight: 700;
+      src: url('assets/fonts/ibm-plex-mono-latin-700-normal.woff2') format('woff2');
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      background: #18141e;
+    }
+    main {
+      width: min(100vw, 133.333333vh);
+      aspect-ratio: 4 / 3;
+      container-type: inline-size;
+      color: #171420;
+      --accent: #ec411e;
+      background-color: #fff7e9;
+      background-image: radial-gradient(#eeb57588 6%, transparent 10%);
+      background-size: 1.08% 1.44%;
+      position: relative;
+    }
+    header, h1, figcaption, .series { display: flex; align-items: center }
+    header {
+      position: absolute;
+      inset: 1.4cqw 2.8cqw auto;
+      gap: 1.45cqw;
+    }
+    header img { width: 17.5cqw }
+    h1 {
+      font: 800 3.6cqw/1 Kanit, sans-serif;
+      gap: .55cqw;
+      margin: 0;
+      transform: skewX(-11deg);
+      letter-spacing: -.1cqw;
+    }
+    h1::before {
+      content: "";
+      height: 2.7cqw;
+      border-left: .15cqw solid #171420;
+      margin-right: .75cqw;
+    }
+    h1 span { color: var(--accent) }
+    .rule {
+      flex: 1;
+      height: .25cqw;
+      background-color: var(--accent);
+      transform: skewX(-11deg);
+    }
+    .series {
+      font: 700 1.25cqw/1 Plex, monospace;
+      letter-spacing: .1cqw;
+      gap: 1cqw;
+    }
+    .series::after {
+      content: "";
+      width: 2.3cqw;
+      height: 1.3cqw;
+      background: repeating-linear-gradient(90deg, var(--accent) 0 .5cqw, transparent .5cqw .9cqw);
+      transform: skewX(-20deg);
+    }
+    section {
+      position: absolute;
+      display: grid;
+      align-items: end;
+      inset-inline: 2.2cqw;
+      bottom: 32.45cqw;
+      grid-template-columns: repeat(6, 1fr);
+    }
+    section + section {
+      inset-inline: 2.4cqw;
+      bottom: 1.35cqw;
+      grid-template-columns: 1.12fr 1fr .85fr 1fr 1.44fr;
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+      display: grid;
+      justify-items: center;
+      grid-template-columns: 100%;
+      position: relative;
+    }
+    figure img {
+      width: calc(var(--w) * 100cqw / 1600);
+      height: auto;
+      position: relative;
+      left: var(--dx,0);
+    }
+    figure::before {
+      content: "";
+      position: absolute;
+      bottom: 2.5cqw;
+      width: var(--base, 10cqw);
+      height: .97cqw;
+      border-radius: 50%;
+      background: #87543d40;
+      transform: translateX(var(--shadow-x,0));
+    }
+    section + section figure::before { bottom: 2.88cqw }
+    section + section figure:last-child::before { bottom: 2.7cqw }
+    figcaption {
+      justify-content: center;
+      gap: .52cqw;
+      font: 800 1.68cqw/2.28cqw Kanit, sans-serif;
+      transform: skewX(-7deg);
+      white-space: nowrap;
+      letter-spacing: -.025cqw;
+    }
+    b {
+      color: var(--accent);
+      font: 700 1.88cqw/2.28cqw Plex, monospace;
+      letter-spacing: -.12cqw;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="assets/brand/logo.svg" alt="SPY.C9N">
+      <h1>TEAM <span>11</span></h1>
+      <div class="rule"></div>
+      <div class="series">CODEPASSION</div>
+    </header>
+    <section aria-label="Characters 01–06">
+      <figure style="--w:212; --dx:-4%">
+        <img src="assets/cast/01.png" alt="Red pen and checklist">
+        <figcaption><b>01</b> QA</figcaption>
+      </figure>
+      <figure style="--w:250; --base:12cqw">
+        <img src="assets/cast/02.png" alt="Peach cardigan and color swatches">
+        <figcaption><b>02</b> DESIGNER</figcaption>
+      </figure>
+      <figure style="--w:190">
+        <img src="assets/cast/03.png" alt="Green hoodie and headphones">
+        <figcaption><b>03</b> DEV</figcaption>
+      </figure>
+      <figure style="--w:237; --dx:3%">
+        <img src="assets/cast/04.png" alt="Thumbs up and an armful of work">
+        <figcaption><b>04</b> DEV</figcaption>
+      </figure>
+      <figure style="--w:205; --base:11cqw">
+        <img src="assets/cast/05.png" alt="Navy suit with arms folded">
+        <figcaption><b>05</b> CTO</figcaption>
+      </figure>
+      <figure style="--w:278; --dx:4%">
+        <img src="assets/cast/06.png" alt="Iced coffee and calculator">
+        <figcaption><b>06</b> FINANCE</figcaption>
+      </figure>
+    </section>
+    <section aria-label="Characters 07–11">
+      <figure style="--w:267; --dx:6%; --shadow-x:-17%">
+        <img src="assets/cast/07.png" alt="Teal polo and magnifying glass">
+        <figcaption><b>07</b> QA INTERN</figcaption>
+      </figure>
+      <figure style="--w:232">
+        <img src="assets/cast/08.png" alt="Red hoodie and a laptop with stickers">
+        <figcaption><b>08</b> DEV</figcaption>
+      </figure>
+      <figure style="--w:185">
+        <img src="assets/cast/09.png" alt="Blue sweater and notebook">
+        <figcaption><b>09</b> DEV INTERN</figcaption>
+      </figure>
+      <figure style="--w:188; --dx:3%">
+        <img src="assets/cast/10.png" alt="Red plaid shirt and pointing forward">
+        <figcaption><b>10</b> SENIOR DEV</figcaption>
+      </figure>
+      <figure style="--w:393; --base:19cqw; --dx:-2%">
+        <img src="assets/cast/11.png" alt="On the move with a phone and car keys">
+        <figcaption><b>11</b> CEO</figcaption>
+      </figure>
+    </section>
+  </main>
+</body>
+</html>
