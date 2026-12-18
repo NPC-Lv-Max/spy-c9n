@@ -47,7 +47,8 @@ function trackReward(v){
  }
 }
 async function copyRoom(button){
- const code=s.code, label=button.textContent;
+ const link=button.dataset.do==='link';
+ const code=link?location.origin+'/?room='+encodeURIComponent(s.code):s.code, label=button.textContent;
  if(button.disabled)return;
  button.disabled=true;
  let copied=false;
@@ -71,7 +72,7 @@ async function copyRoom(button){
    copied=document.execCommand('copy');
   }catch{}finally{input.remove()}
  }
- if(!copied)window.prompt('คัดลอกรหัสห้องนี้ได้เลย',code);
+ if(!copied)window.prompt(link?'คัดลอกลิงก์เข้าห้อง':'คัดลอกรหัสห้องนี้ได้เลย',code);
  button.textContent=copied?'✓ คัดลอกแล้ว':label;
  setTimeout(()=>{button.textContent=label;button.disabled=false},1500);
 }
@@ -106,15 +107,15 @@ function openHome(type){
  <div class="tv-create"><h3>ให้ทีวีเป็นเจ้าของห้อง</h3>
  <p>เปิด QR ให้ทุกคนสแกน เล่นบนมือถือได้ครบ 11 คน คุมเกมจากคอมที่ต่อทีวี</p>
  ${btn('createTV','สร้างห้องบนทีวี','wide','go')}</div>
- <h3>หรือเปิดจอกลางสำหรับห้องที่มีอยู่</h3>`:''}<form id="codeForm" data-mode="${type}"><p>${tv?'ใส่รหัสเพื่อดูเกมเท่านั้น':'พิมพ์รหัสห้องจากเพื่อน เช่น CP4829'}</p>
- <label>รหัสห้อง<input autofocus name="code" required autocapitalize="characters" autocomplete="off" maxlength="6" placeholder="CP4829" /></label>
+ <h3>หรือเปิดจอกลางสำหรับห้องที่มีอยู่</h3>`:''}<form id="codeForm" data-mode="${type}"><p>${tv?'ใส่รหัสเพื่อดูเกมเท่านั้น':'พิมพ์รหัสห้อง 6 ตัวจากเพื่อน'}</p>
+ <label>รหัสห้อง<input autofocus name="code" required autocapitalize="characters" autocomplete="off" maxlength="6" placeholder="${window.spyOnline?'K9C7NP':'CP4829'}" /></label>
  <button class="btn">${tv?'เปิดจอกลาง':'เลือกตัวละคร'} ${ico('go')}</button></form>`)
 }
 function rules(){
  modal('วิธีเล่น',`<div class="rules"><div class="pair">${card('staff')+card('spy')}</div>
  <h3>01 · รวมทีม 4–11 คน</h3><p>ให้คนหนึ่งสร้างห้อง ที่เหลือสแกน QR หรือใส่รหัส เลือกตัวละครคนละตัวแล้วกดพร้อม เล่นบนมือถือได้เลย หรือเลือก “เปิดโหมดทีวี” แล้วกด “สร้างห้องบนทีวี” เพื่อให้ทุกคนสแกน QR จากจอใหญ่</p>
  <h3>02 · ดูการ์ดคนเดียว</h3><p>กดค้างเพื่อดู ปล่อยเพื่อซ่อน พนักงานได้สถานที่เดียวกันแต่บทบาทต่างกัน สายลับต้องตีเนียน ถ้ามีสองคนจะรู้ว่าใครคือคู่หู</p>
- <h3>03 · คุยกันต่อหน้า</h3><p>คนเริ่มเลือกเพื่อนแล้วถามออกเสียงโดยไม่พูดชื่อสถานที่ คนตอบกด “ตอบแล้ว” เพื่อถามต่อ ห้ามถามย้อนทันที และให้คนที่ยังไม่เคยตอบได้เล่นก่อน เปิด “สมุดนักสืบ” เพื่อดูว่าใครถามใครและจดคนที่สงสัยหรือไว้ใจไว้ส่วนตัว</p>
+ <h3>03 · ถามตอบด้วยเสียง</h3><p>ถ้าอยู่คนละที่ ให้เปิดสายกลุ่มในแอปที่ใช้คุยกันก่อน คนเริ่มเลือกเพื่อนแล้วถามออกเสียงโดยไม่พูดชื่อสถานที่ คนตอบกด “ตอบแล้ว” เพื่อถามต่อ ห้ามถามย้อนทันที และให้คนที่ยังไม่เคยตอบได้เล่นก่อน เปิด “สมุดนักสืบ” เพื่อดูว่าใครถามใครและจดคนที่สงสัยหรือไว้ใจไว้ส่วนตัว</p>
  <h3>04 · จับโป๊ะ</h3><p>หมดเวลาหรือกดจับโป๊ะเกินครึ่ง ให้โหวตภายใน 30 วินาที ใครได้คะแนนสูงสุดจะถูกจับ ถ้าเสมอให้แก้ต่างอีก 30 วินาทีแล้วโหวตใหม่เฉพาะคนที่เสมอ หากยังเสมอ สายลับรอด</p>
  <h3>05 · ใครชนะ?</h3><p>จับผิดคน สายลับชนะ จับถูกเพียงหนึ่งคน สายลับที่ถูกจับมีเวลา 15 วินาทีเพื่อทายสถานที่ ถ้าทายผิดหรือหมดเวลา พนักงานชนะ สายลับยังทายได้ก่อนโหวตด้วย คำตอบเดียวตัดสินทั้งทีมทันที</p>
  <h3>พักเกม</h3><p>ระหว่างจับเวลา เจ้าของห้องกดเมนูมุมขวาบนแล้วเลือก “พักเกม” ได้ทั้งบนมือถือและทีวี เมื่อพร้อมให้กด “เล่นต่อ”</p>
@@ -185,8 +186,10 @@ async function enter(mode,data){
  hide();return true
 }
 async function byCode(mode,raw){
- const code=raw.trim().toUpperCase().replace(/^(\d{4})$/,'CP$1');
- if(!/^CP\d{4}$/.test(code)){toast('ใส่รหัส CP และเลข 4 หลัก');return}
+ let code=raw.trim().toUpperCase();
+ if(!window.spyOnline)code=code.replace(/^(\d{4})$/,'CP$1');
+ if(window.spyOnline&&!/^[A-Z0-9]{6}$/.test(code)){toast('ใส่รหัสห้อง 6 ตัว');return}
+ if(!window.spyOnline&&!/^CP\d{4}$/.test(code)){toast('ใส่รหัส CP และเลข 4 หลัก');return}
  if(mode==='tv')return enter('tv',{code});
  const info=await rpc('inspect',{code});if(!info)return;
  const token=read(roomKey(code));
@@ -340,6 +343,7 @@ function options(){
  modal('ห้อง '+s.code,`<div class="stack">
  ${s.me?'<p>'+name(s.me)+(host()?' · เจ้าของห้อง':'')+'</p>':s.tvHost?'<p>ทีวี · เจ้าของห้อง</p>':'<p>ทีวี · จอกลาง</p>'}
  ${host()&&s.deadline?btn('pause','พักเกม','light','pause'):''}
+ ${window.spyOnline?btn('link','คัดลอกลิงก์เข้าห้อง','light'):''}
  <button type="button" data-do="copy" class="btn mint" aria-live="polite">คัดลอกรหัสห้อง</button>
  ${btn('rules','วิธีเล่น','light')+(document.fullscreenEnabled?btn('full',document.fullscreenElement?'ออกจากเต็มจอ':'เต็มจอ','light','full'):'')}
  ${host()&&s.round?btn('reset','จบเกมและกลับห้องรอ'):''}
@@ -567,7 +571,7 @@ document.addEventListener('click',async e=>{
  }
  case 'book':return notebook.open(id);
  case 'mark':return notebook.mark(id,key.split(':')[2],e.target.closest('button'));
- case 'copy':return copyRoom(e.target.closest('button'));
+ case 'link':case 'copy':return copyRoom(e.target.closest('button'));
  case 'close':return hide();
  case 'music':fx.toggle();return tools();
  case 'full':
