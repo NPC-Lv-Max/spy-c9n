@@ -328,7 +328,7 @@ test('Seabus · badge only after a completed round, private and valid across res
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'spy-quest-'))
   const {code,host,players,tv,connect,start,talk,phase,restart}=await setup(t,4,dir)
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
-  const profile={name:'ซีบัส',avatar:12}
+  const profile={name:'Developer',avatar:12}
   await send(connect(),'create',profile,false)
   await send(connect(),'join',{code,...profile},false)
   await forbid(host,'profile',profile)

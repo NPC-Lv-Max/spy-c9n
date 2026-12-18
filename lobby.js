@@ -94,14 +94,20 @@
     const len = state.players.length;
     const columns = len <= 4 ? Math.max(1,len) : Math.ceil(len / 2);
     const previous = new Map();
+    const moving = !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      (len !== room.seats.size || state.players.some((p,i)=>room.crew.children[i]?.dataset.player!==p.id));
+    // Measure the whole row before removing a seat changes its layout.
+    if (moving) for (const {id} of state.players) {
+      const seat = room.seats.get(id);
+      if (seat) previous.set(id, seat.node.getBoundingClientRect());
+    }
     for (const [id, seat] of room.seats) {
-      if (state.players.some(p => p.id === id)) {
-        previous.set(id, seat.node.getBoundingClientRect());
-      } else {
+      if (!state.players.some(p => p.id === id)) {
         seat.node.remove();
         room.seats.delete(id);
       }
     }
+    for (const id of previous.keys()) room.seats.get(id).motion?.cancel();
     room.crew.style.setProperty('--columns', columns);
     room.crew.classList.toggle('lb-single', len <= 4);
     state.players.forEach((p, i) => {
@@ -128,7 +134,7 @@
       }
       node.classList.toggle('lb-self', self);
       node.classList.toggle('lb-host', state.host === p.id);
-      name.textContent = p.name;
+      if(name.textContent!==p.name) name.textContent = p.name;
       index.textContent = String(i+1).padStart(2,'0');
       control.title = p.name;
       control.setAttribute('aria-label', [
@@ -142,15 +148,15 @@
       else delete control.dataset.do;
     });
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!moving) return;
     for (const [id, before] of previous) {
       const node = room.seats.get(id).node;
       const after = node.getBoundingClientRect();
       const dx = before.left - after.left + (before.width - after.width) / 2;
       const dy = before.bottom - after.bottom;
       if (Math.abs(dx) + Math.abs(dy) > 2) {
-        node.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],
-          {duration:460, easing:'cubic-bezier(.2,.7,.2,1)'});
+        room.seats.get(id).motion = node.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],
+          {duration:230, easing:'cubic-bezier(.2,.7,.2,1)'});
       }
     }
   }

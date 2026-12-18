@@ -180,8 +180,13 @@ async function checkTVHost() {
   const pick = host.locator('input[name=avatar][value="12"]');
   await pick.waitFor({ state: 'attached' });
   assert.equal(await pick.isEnabled(), true);
+  assert.equal(
+    await host.locator('.pick-label').last().innerText(),
+    'Developer',
+  );
+  assert.equal(await host.locator('.quest strong').innerText(), 'Developer');
   await shot(host, 'unlocked');
-  await profile(host, 'ซีบัส', 12);
+  await profile(host, 'Developer', 12);
   await click(host, 'ready');
   const phones = [];
   for (let n = 2; n <= 11; n++) phones.push(await bot(n, code));
@@ -233,7 +238,7 @@ async function checkTVHost() {
   await click(screen, 'clear');
   await screen.locator('.lb-admin').waitFor();
   console.log(
-    'PASS TV host with 11 players, QR, refresh, Seabus, controls, next + reset',
+    'PASS TV host with 11 players, QR, refresh, Developer, controls, next + reset',
   );
 }
 
@@ -265,6 +270,11 @@ async function run() {
   );
   await menu(host, 'create');
   assert.ok(await host.locator('input[name=avatar][value="12"]').isDisabled());
+  assert.equal(await host.locator('.locked .pick-label').innerText(), '???');
+  assert.equal(await host.locator('.quest strong').innerText(), '???');
+  assert.ok(
+    !(await host.locator('#profileForm').innerText()).includes('Developer'),
+  );
   await shot(host, 'locked');
   await profile(host, 'พี่มาย', 1);
   await host.waitForURL(/room=CP/);
@@ -287,6 +297,8 @@ async function run() {
   );
   await profile(guest, 'น้อง', 2);
   await guest.waitForURL(/room=CP/);
+  await guest.locator('.lb-seat').nth(1).waitFor();
+  assert.equal(await guest.locator('.lb-seat').count(), 2);
   await click(guest, 'options');
   await click(guest, 'leave');
   await guest.locator('[data-home="join"]').waitFor();
@@ -313,6 +325,40 @@ async function run() {
     .waitFor();
   console.log('OK moved seat');
   await click(host, 'settings');
+  const form = host.locator('#settingsForm');
+  const save = form.locator('[type=submit]');
+  const fields = () =>
+    form.evaluate((f) => Object.fromEntries(new FormData(f)));
+  const initial = await fields();
+  await settled(host, '#popup');
+  await shot(host, 'settings');
+  assert.ok(await form.evaluate((f) => f.scrollWidth <= f.clientWidth + 1));
+  await form.locator('[name=spies][value="2"]').check();
+  await form.locator('[name=category]').selectOption('custom');
+  await form.locator('textarea').fill('ห้อง A\nห้อง A');
+  assert.equal(await form.evaluate((f) => f.checkValidity()), false);
+  await form.locator('textarea').fill('ห้อง A\nห้อง B');
+  await form.locator('[name=hints]').uncheck();
+  await form.locator('[name=reactions]').uncheck();
+  await shot(host, 'settings-options');
+  await save.click();
+  await poll(() => state().settings.spies === 2, 'two spies not saved');
+  await click(host, 'settings');
+  assert.deepEqual(await fields(), {
+    minutes: initial.minutes,
+    rounds: initial.rounds,
+    spies: '2',
+    category: 'custom',
+    custom: 'ห้อง A\nห้อง B',
+  });
+  await form.locator('[name=spies][value="1"]').check();
+  await form.getByRole('button', { name: 'ยกเลิก' }).click();
+  await click(host, 'settings');
+  assert.equal((await fields()).spies, '2');
+  await form.locator('[name=spies][value="1"]').check();
+  await form.locator('[name=category]').selectOption(initial.category);
+  await form.locator('[name=hints]').check();
+  await form.locator('[name=reactions]').check();
   await host.locator('select[name=minutes]').selectOption('3');
   await host.locator('select[name=rounds]').selectOption('3');
   await host.locator('textarea[name=custom]').fill('สำนักงานบางรัก\nลานจอดรถ');

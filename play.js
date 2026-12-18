@@ -5,7 +5,7 @@ const root=$('#root'), popup=$('#popup'), secret=$('#secret');
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const codeParams=new URLSearchParams(location.search);
 const colors=['#f5a480','#ffb7a4','#acceb5','#ffd658','#a7baf1','#c6a3f4','#69d7cf','#ff8763','#a6cfea','#ffa99b','#edc376','#83dbc9'];
-const jobs=['QA','Design','Dev','Dev','CTO','Finance','QA ฝึกงาน','Dev','Dev ฝึกงาน','Senior','CEO','ซีบัส'];
+const jobs=['QA','Design','Dev','Dev','CTO','Finance','QA ฝึกงาน','Dev','Dev ฝึกงาน','Senior','CEO','Developer'];
 const icons={music:'M9 18V5l12-3v13M9 18a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0M9 9l12-3',mute:'M3 3l18 18M3 9h3l5-4v3m0 5v6l-5-4H3V9m14-3q4 3 3 9',full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',menu:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14m0-14L5 19',gear:'M4 7h7m4 0h5M4 17h3m4 0h9M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',check:'M3 12l6 6L21 6',go:'M3 12h17m-7-7 7 7-7 7',clock:'M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 4V1m-3 0h6m-3 7v5l3 2',touch:'M9 15V5a2 2 0 0 1 4 0v6q2-3 4 0q4 0 3 5l-1 5H9L3 14q1-4 6 1 M5 7q0-6 6-6 5 0 6 5',users:'M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4a4 4 0 0 1 0 7 M18 15q4 1 4 6',pin:'M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13M15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0',hint:'M9 17h6c0-4 4-4 4-9a7 7 0 1 0-14 0c0 5 4 5 4 9M10 21h4',scan:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',heart:'M12 21L4 13C-3 6 6-1 12 6c6-7 15 0 8 7Z'};
 const ico=k=>`<svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 const btn=(a,label,cls='',icon='',disabled=false)=>`<button type="button" class="btn ${cls}" data-do="${a}" ${disabled?'disabled':''}>${icon?ico(icon):''}${label}</button>`;
@@ -116,12 +116,12 @@ function profile(mode,code='',taken=[]){
  const me=mode==='profile'?mine():null;
  const options=jobs.map((j,i)=>{
   const id=i+1, locked=id===12&&!badge, busy=taken.includes(id);
-  const label=locked?'🔒 ซีบัส':busy?'มีคนเลือก':j;
-  return `<label class="pick ${locked?'locked':''}"><input type="radio" name="avatar" value="${id}" ${me?.avatar===id?'checked':''} ${locked||busy?'disabled':''} required>${face(id)}<span class="pick-label">${label}</span></label>`;
+  const label=locked?'???':id===12?j:busy?'มีคนเลือก':j;
+  return `<label class="pick ${locked?'locked':''}"><input type="radio" name="avatar" value="${id}" ${me?.avatar===id?'checked':''} ${locked||busy?'disabled':''} required>${face(id)}<span class="pick-label">${label}</span>${id===12&&busy?'<small>มีคนเลือก</small>':''}</label>`;
  }).join('');
  const quest=`<div class="quest ${badge?'complete':''}">
   <b>${badge?'✓ ปลดล็อกแล้ว':'เควส · เล่นจบ 1 รอบ'} <span>${badge?'1':'0'}/1</span></b>
-  <strong>ซีบัส · Dev รับจ้าง</strong> สุขุมและใส่ใจทุกรายละเอียด
+  <strong>${badge?'Developer':'???'}</strong> · ${badge?'นักพัฒนารับจ้าง สุขุมและใส่ใจทุกรายละเอียด':'ตัวละครลับ ชนะหรือแพ้ก็ปลดล็อกได้'}
  </div>`;
  modal(mode==='create'?'สร้างห้อง':me?'แก้ไขตัวละคร':'ห้อง '+esc(code),`<form id="profileForm" data-mode="${mode}" data-code="${esc(code)}"><label>ชื่อเล่น<input name="name" value="${esc(me?.name??read('spy-name'))}" required maxlength="20" placeholder="เพื่อน ๆ เรียกคุณว่าอะไร?" autocomplete="off"></label><p>เลือกตัวละครของคุณ</p><div class="picks">${options}</div>${quest}
  <button class="btn">${me?'บันทึก':mode==='create'?'สร้างห้อง':'เข้าร่วมห้อง'} ${ico('go')}</button></form>`)
@@ -129,11 +129,29 @@ function profile(mode,code='',taken=[]){
 function settings(){
  const config=s.settings;
  const list=(label,key,pairs)=>`<label>${label}<select name="${key}">${pairs.map(v=>{const [k,t]=Array.isArray(v)?v:[v,v];return `<option value="${k}" ${config[key]===k?'selected':''}>${t}</option>`}).join('')}</select></label>`;
- const check=(k,t)=>`<label class="binary">${t}<input type="checkbox" name="${k}" ${config[k]?'checked':''}></label>`;
- modal('ตั้งค่าห้อง',`<form id="settingsForm"><div class="twocol">${list('สายลับ','spies',[1,2])+list('เวลาสืบสวน (นาที)','minutes',[3,5,6,8,10])+list('จำนวนรอบ','rounds',[3,5,10,[0,'ไม่จำกัด']])+list('สถานที่','category',[['mixed','ผสม'],['office','CodePassion'],['general','ทั่วไป'],['custom','กำหนดเอง']])}</div>
- <label>เพิ่มสถานที่ บรรทัดละ 1 แห่ง<textarea name="custom" rows="3" placeholder="เช่น ร้านข้าวข้างตึก">${esc(config.custom.join('\n'))}</textarea></label>
- <small>เพิ่มได้ทุกหมวด สูงสุด 40 แห่ง ถ้าเลือกกำหนดเอง ให้ใส่อย่างน้อย 2 แห่ง</small>
- ${check('hints','คำถามแนะนำ')+check('reactions','ส่งรีแอ็กชัน')}<button class="btn">บันทึกการตั้งค่า</button></form>`)
+ const toggle=(key,title)=>`<label class="opt-switch">${title}<input type="checkbox" name="${key}" ${config[key]?'checked':''}></label>`;
+ const heading=(icon,title)=>`<h3>${ico(icon)}${title}</h3>`;
+ modal('ตั้งค่าห้อง',`<form id="settingsForm">
+ <section>${heading('clock','รูปแบบเกม')}
+ <div class="opt-pair">${list('เวลาสืบสวน','minutes',[3,5,6,8,10].map(n=>[n,n+' นาที']))+list('จำนวนรอบ','rounds',[[3,'3 รอบ'],[5,'5 รอบ'],[10,'10 รอบ'],[0,'ไม่จำกัด']])}</div>
+ <fieldset><legend>จำนวนสายลับ</legend>${[1,2].map(n=>`<label><input type="radio" name="spies" value="${n}" ${config.spies===n?'checked':''}><span>${n} คน</span></label>`).join('')}</fieldset></section>
+ <section>${heading('pin','สถานที่ลับ')}
+ ${list('หมวดสถานที่','category',[['mixed','ผสมทุกหมวด'],['office','ออฟฟิศ Code Passion'],['general','ทั่วไป'],['custom','กำหนดเองเท่านั้น']])}
+ <label class="opt-custom">เพิ่มสถานที่ <span id="placeCount" aria-live="polite"></span>
+ <textarea name="custom" rows="2" aria-describedby="placeHelp" placeholder="ร้านกาแฟชั้นล่าง&#10;ห้องประชุมใหญ่">${esc(config.custom.join('\n'))}</textarea></label>
+ <small id="placeHelp"></small></section>
+ <section>${heading('hint','ระหว่างเล่น')}${toggle('hints','คำถามแนะนำ')+toggle('reactions','ส่งรีแอ็กชัน')}</section>
+ <footer>${btn('close','ยกเลิก','quiet')}<button type="submit" class="btn">บันทึกการตั้งค่า</button></footer></form>`,'room-settings');
+ const fields=$('#settingsForm').elements;
+ const update=()=>{
+  const count=new Set(fields.custom.value.split('\n').map(line=>line.trim().normalize().replace(/\s+/g,' ')).filter(Boolean)).size;
+  const custom=fields.category.value==='custom';
+  $('#placeCount').textContent=count+' / 40';
+  $('#placeHelp').textContent=custom?'บรรทัดละ 1 แห่ง อย่างน้อย 2 แห่งที่ไม่ซ้ำกัน':'บรรทัดละ 1 แห่ง จะรวมกับหมวดที่เลือก';
+  fields.custom.setCustomValidity(count>40?'เพิ่มได้สูงสุด 40 แห่ง':custom&&count<2?'ใส่อย่างน้อย 2 แห่งที่ไม่ซ้ำกัน':'');
+ };
+ fields.custom.oninput=fields.category.onchange=update;
+ update();
 }
 async function rpc(type,data={}){
  if(!socket.connected){toast('กำลังเชื่อมต่อใหม่');return}
@@ -181,11 +199,11 @@ document.addEventListener('submit',async e=>{
  write('spy-name',payload.name);hide()
  }else if(mode==='join'){
  const info=await rpc('inspect',{code:payload.code});
- if(info)f.querySelectorAll('input[name=avatar]').forEach(el=>{if(info.taken.includes(+el.value)){el.checked=false;el.disabled=true;el.parentNode.querySelector('.pick-label').textContent='มีคนเลือก'}})
+ if(info)f.querySelectorAll('input[name=avatar]').forEach(el=>{if(info.taken.includes(+el.value)){el.checked=false;el.disabled=true;if(el.value!=='12')el.parentNode.querySelector('.pick-label').textContent='มีคนเลือก'}})
  }
  }
  if(f.id==='settingsForm'){
- const config={spies:+d.spies,minutes:+d.minutes,rounds:+d.rounds,category:d.category,custom:d.custom.split('\n').map(t=>t.trim()).filter(Boolean),hints:!!d.hints,reactions:!!d.reactions};
+ const config={spies:+d.spies,minutes:+d.minutes,rounds:+d.rounds,category:d.category,custom:[...new Set(d.custom.split('\n').map(t=>t.trim().normalize().replace(/\s+/g,' ')).filter(Boolean))],hints:!!d.hints,reactions:!!d.reactions};
  if(await act('settings',{settings:config}))hide()
  }
  }finally{submit.disabled=false}
@@ -432,7 +450,7 @@ socket.on('state',v=>{
   if(s.me&&unlockedRound===s.me+'-'+s.round){
    const notice=document.createElement('div');
    notice.className='quest complete';
-   notice.innerHTML=face(12)+'<div><b>เควสสำเร็จ · ปลดล็อกซีบัสแล้ว!</b>เลือกได้ที่ “ตัวละคร” เมื่อกลับห้องรอ</div>';
+   notice.innerHTML=face(12)+'<div><b>เควสสำเร็จ · ปลดล็อก Developer แล้ว!</b>เลือกได้ที่ “ตัวละคร” เมื่อกลับห้องรอ</div>';
    zone.querySelector('.fin-hero').append(notice);
   }
  }
