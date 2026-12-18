@@ -12,11 +12,21 @@
 <link rel="stylesheet" href="arena.css">
 <link rel="stylesheet" href="ending.css">
 <link rel="stylesheet" href="notebook.css">
+<link rel="stylesheet" href="wardrobe.css">
+<link rel="stylesheet" href="outfits.css">
 </head><body>
 <div id="tools"></div>
 <main id="root"></main>
 <div id="secret" hidden></div>
 <dialog id="popup"></dialog>
+<dialog id="intermission" aria-labelledby="breakTitle" closedby="none">
+ <div class="break-emblem" aria-hidden="true"></div>
+ <p class="break-stage"></p>
+ <h2 id="breakTitle">พักเกมชั่วคราว</h2>
+ <div class="break-clock"><span>เหลือเวลา</span><strong class="time"></strong></div>
+ <p class="break-info" role="status"></p>
+ <button type="button" class="btn mint wide" data-do="resumeGame" hidden>เล่นต่อ</button>
+</dialog>
 <aside id="status" role="status"></aside>
 <div id="toast" role="alert"></div>
 <script src="/socket.io/socket.io.js"></script>
@@ -27,5 +37,6 @@
 <script src="arena.js"></script>
 <script src="ending.js"></script>
 <script src="notebook.js"></script>
+<script src="wardrobe.js"></script>
 <script src="play.js"></script>
 </body></html>

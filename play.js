@@ -6,7 +6,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&
 const codeParams=new URLSearchParams(location.search);
 const colors=['#f5a480','#ffb7a4','#acceb5','#ffd658','#a7baf1','#c6a3f4','#69d7cf','#ff8763','#a6cfea','#ffa99b','#edc376','#83dbc9'];
 const jobs=['QA','Design','Dev','Dev','CTO','Finance','QA ฝึกงาน','Dev','Dev ฝึกงาน','Senior','CEO','Developer'];
-const icons={book:'M6 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6V3M3 7h5M3 12h5M3 17h5M11 8h5m-5 4h4',music:'M9 18V5l12-3v13M9 18a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0M9 9l12-3',mute:'M3 3l18 18M3 9h3l5-4v3m0 5v6l-5-4H3V9m14-3q4 3 3 9',full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',menu:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14m0-14L5 19',gear:'M4 7h7m4 0h5M4 17h3m4 0h9M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',check:'M3 12l6 6L21 6',go:'M3 12h17m-7-7 7 7-7 7',clock:'M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 4V1m-3 0h6m-3 7v5l3 2',touch:'M9 15V5a2 2 0 0 1 4 0v6q2-3 4 0q4 0 3 5l-1 5H9L3 14q1-4 6 1 M5 7q0-6 6-6 5 0 6 5',users:'M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4a4 4 0 0 1 0 7 M18 15q4 1 4 6',pin:'M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13M15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0',hint:'M9 17h6c0-4 4-4 4-9a7 7 0 1 0-14 0c0 5 4 5 4 9M10 21h4',scan:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',heart:'M12 21L4 13C-3 6 6-1 12 6c6-7 15 0 8 7Z'};
+const icons={pause:'M6 4h4v16H6zM15 4h4v16h-4z',book:'M6 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6V3M3 7h5M3 12h5M3 17h5M11 8h5m-5 4h4',music:'M9 18V5l12-3v13M9 18a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0M9 9l12-3',mute:'M3 3l18 18M3 9h3l5-4v3m0 5v6l-5-4H3V9m14-3q4 3 3 9',full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',menu:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14m0-14L5 19',gear:'M4 7h7m4 0h5M4 17h3m4 0h9M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',check:'M3 12l6 6L21 6',go:'M3 12h17m-7-7 7 7-7 7',clock:'M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 4V1m-3 0h6m-3 7v5l3 2',touch:'M9 15V5a2 2 0 0 1 4 0v6q2-3 4 0q4 0 3 5l-1 5H9L3 14q1-4 6 1 M5 7q0-6 6-6 5 0 6 5',users:'M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4a4 4 0 0 1 0 7 M18 15q4 1 4 6',pin:'M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13M15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0',hint:'M9 17h6c0-4 4-4 4-9a7 7 0 1 0-14 0c0 5 4 5 4 9M10 21h4',scan:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',heart:'M12 21L4 13C-3 6 6-1 12 6c6-7 15 0 8 7Z'};
 const ico=k=>`<svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 const btn=(a,label,cls='',icon='',disabled=false)=>`<button type="button" class="btn ${cls}" data-do="${a}" ${disabled?'disabled':''}>${icon?ico(icon):''}${label}</button>`;
 const tool=(a,k,title)=>`<button type="button" class="tool" data-do="${a}" title="${title}" aria-label="${title}">${ico(k)}</button>`;
@@ -25,6 +25,9 @@ const roomKey=code=>'spy-seat-'+code;
 const read=(key,storage=localStorage)=>{try{return storage.getItem(key)}catch{return null}};
 const write=(key,value,storage=localStorage)=>{try{value?storage.setItem(key,value):storage.removeItem(key)}catch{}};
 let s=null,session=null,firstConnect=true,offset=0,toastTimer,selected=null,lastClock,holdId=null;
+const intermission=$('#intermission');
+intermission.addEventListener('cancel',e=>e.preventDefault());
+const wardrobe=window.createWardrobe({read,write});
 const notebook=window.createNotebook({popup,modal,face,esc,ico,clock});
 const socket=io();
 const fx=window.fx;
@@ -32,8 +35,10 @@ let questKey='', badge='', unlockedRound='';
 socket.on('questKey',key=>{
  questKey='spy-seabus-'+key;
  badge=read(questKey)||'';
+ wardrobe.load(key,badge);
 });
 function trackReward(v){
+ wardrobe.reward(v);
  if(!v.me||!v.result||!v.seabus)return;
  if(!badge){
   badge=v.seabus;
@@ -88,7 +93,7 @@ function modal(title,html,kind=""){
 function confirmBox(title,caption,action,label='ยืนยัน'){
  modal(title,`<p>${caption}</p><div class="actions">${btn('close','ยกเลิก','light')+btn(action,label)}</div>`)
 }
-function home(){fx.state(null,s);
+function home(){window.clearExpressions();fx.state(null,s);intermission.close();
  if(s)notebook.sync(null);
  s=null;session=null;selected=0;hide();tools();
  document.body.className='';root.className='';root.removeAttribute('data-phase');window.renderHome(root,openHome)
@@ -112,6 +117,7 @@ function rules(){
  <h3>03 · คุยกันต่อหน้า</h3><p>คนเริ่มเลือกเพื่อนแล้วถามออกเสียงโดยไม่พูดชื่อสถานที่ คนตอบกด “ตอบแล้ว” เพื่อถามต่อ ห้ามถามย้อนทันที และให้คนที่ยังไม่เคยตอบได้เล่นก่อน เปิด “สมุดนักสืบ” เพื่อดูว่าใครถามใครและจดคนที่สงสัยหรือไว้ใจไว้ส่วนตัว</p>
  <h3>04 · จับโป๊ะ</h3><p>หมดเวลาหรือกดจับโป๊ะเกินครึ่ง ให้โหวตภายใน 30 วินาที ใครได้คะแนนสูงสุดจะถูกจับ ถ้าเสมอให้แก้ต่างอีก 30 วินาทีแล้วโหวตใหม่เฉพาะคนที่เสมอ หากยังเสมอ สายลับรอด</p>
  <h3>05 · ใครชนะ?</h3><p>จับผิดคน สายลับชนะ จับถูกเพียงหนึ่งคน สายลับที่ถูกจับมีเวลา 15 วินาทีเพื่อทายสถานที่ ถ้าทายผิดหรือหมดเวลา พนักงานชนะ สายลับยังทายได้ก่อนโหวตด้วย คำตอบเดียวตัดสินทั้งทีมทันที</p>
+ <h3>พักเกม</h3><p>ระหว่างจับเวลา เจ้าของห้องกดเมนูมุมขวาบนแล้วเลือก “พักเกม” ได้ทั้งบนมือถือและทีวี เมื่อพร้อมให้กด “เล่นต่อ”</p>
  <h3>คะแนนต่อรอบ</h3><p>พนักงานชนะ +3 โหวตถูก +1 สายลับหนีรอด +6 หรือทายถูก +8</p></div>${btn('close','เข้าใจแล้ว','','check')}`)
 }
 function profile(mode,code='',taken=[]){
@@ -125,8 +131,9 @@ function profile(mode,code='',taken=[]){
   <b>${badge?'✓ ปลดล็อกแล้ว':'เควส · เล่นจบ 1 รอบ'} <span>${badge?'1':'0'}/1</span></b>
   <strong>${badge?'Developer':'???'}</strong> · ${badge?'นักพัฒนารับจ้าง สุขุมและใส่ใจทุกรายละเอียด':'ตัวละครลับ ชนะหรือแพ้ก็ปลดล็อกได้'}
  </div>`;
- modal(mode==='create'?'สร้างห้อง':me?'แก้ไขตัวละคร':'ห้อง '+esc(code),`<form id="profileForm" data-mode="${mode}" data-code="${esc(code)}"><label>ชื่อเล่น<input name="name" value="${esc(me?.name??read('spy-name'))}" required maxlength="20" placeholder="เพื่อน ๆ เรียกคุณว่าอะไร?" autocomplete="off"></label><p>เลือกตัวละครของคุณ</p><div class="picks">${options}</div>${quest}
+ modal(mode==='create'?'สร้างห้อง':me?'แก้ไขตัวละคร':'ห้อง '+esc(code),`<form id="profileForm" data-mode="${mode}" data-code="${esc(code)}"><label>ชื่อเล่น<input name="name" value="${esc(me?.name??read('spy-name'))}" required maxlength="20" placeholder="เพื่อน ๆ เรียกคุณว่าอะไร?" autocomplete="off"></label><p>เลือกตัวละครของคุณ</p><div class="picks">${options}</div>${quest}${wardrobe.options(me)}
  <button class="btn">${me?'บันทึก':mode==='create'?'สร้างห้อง':'เข้าร่วมห้อง'} ${ico('go')}</button></form>`)
+ wardrobe.preview($('#profileForm'));
 }
 function settings(){
  const config=s.settings;
@@ -167,6 +174,10 @@ const act=(type,payload={})=>rpc('act',{type,...payload});
 async function enter(mode,data){
  const r=await rpc(mode,data);if(!r)return false;
  const tv=mode==='tv'||mode==='createTV';
+ if(r.recovered){
+  wardrobe.grant(r.recovered);
+  if(!badge){badge=r.recovered.seabus;write(questKey,badge)}
+ }
  session={code:r.code,token:r.token,tv};
  if(tv)write(tvKey(r.code),r.token,sessionStorage);
  else if(r.token)write(roomKey(r.code),r.token);
@@ -195,10 +206,11 @@ document.addEventListener('submit',async e=>{
  if(f.id==='codeForm')await byCode(mode,d.code);
  if(f.id==='profileForm'){
  const payload={name:d.name.trim(),avatar:+d.avatar,code:f.dataset.code};
- if(payload.avatar===12)payload.seabus=badge;
+ wardrobe.dress(payload,d.accessory);
+ if(payload.avatar===12 || payload.accessory==='star')payload.seabus=badge;
  if(!payload.name)return toast('ใส่ชื่อเล่นก่อนนะ');
  if(mode==='profile'?await act('profile',payload):await enter(mode,payload)){
- write('spy-name',payload.name);hide()
+ write('spy-name',payload.name);wardrobe.save(payload.accessory);hide()
  }else if(mode==='join'){
  const info=await rpc('inspect',{code:payload.code});
  if(info)f.querySelectorAll('input[name=avatar]').forEach(el=>{if(info.taken.includes(+el.value)){el.checked=false;el.disabled=true;if(el.value!=='12')el.parentNode.querySelector('.pick-label').textContent='มีคนเลือก'}})
@@ -212,6 +224,7 @@ document.addEventListener('submit',async e=>{
 });
 socket.on('connect',async()=>{
  $('#status').textContent='';
+ if(intermission.open) updateBreak();
  if(session){
  const {code,token,tv}=session;
  if(!await enter(tv?'tv':'resume',{code,token})&&socket.connected)home();
@@ -223,7 +236,7 @@ socket.on('connect',async()=>{
  }
 });
 socket.on('removed',msg=>{history.replaceState({},'','/');home();toast(msg)});
-socket.on('disconnect',()=>{conceal();$('#status').textContent='ขาดการเชื่อมต่อ · กำลังกลับเข้าห้อง…'});
+socket.on('disconnect',()=>{conceal();if(intermission.open)updateBreak();$('#status').textContent='ขาดการเชื่อมต่อ · กำลังกลับเข้าห้อง…'});
 socket.on('connect_error',()=>$('#status').textContent='กำลังเชื่อมต่อกับเซิร์ฟเวอร์…');
 
 
@@ -239,7 +252,7 @@ function conceal(){
  secret.replaceChildren();
 }
 function revealCard(id){
- if(!s?.secret||holdId!==null)return;
+ if(!s?.secret||s.paused||holdId!==null)return;
  holdId=id;
  const z=s.secret;
  secret.innerHTML=`<section class="briefing ${z.spy?'agent':''}">
@@ -271,13 +284,14 @@ window.addEventListener('keyup',e=>{if(holdId===e.key)conceal()});
 for(const k of ['blur','pagehide','visibilitychange'])window.addEventListener(k,conceal,true);
 function clock(){
  if(!s)return;
- const n=s.deadline?Math.max(0,Math.ceil((s.deadline-Date.now()-offset)/1000)):null;
+ const remaining=s.paused?s.remainingMs:s.deadline-Date.now()-offset;
+ const n=s.deadline?Math.max(0,Math.ceil(remaining/1000)):null;
  if(n!==null){
   const time=pad(Math.floor(n/60))+':'+pad(n%60);
   document.querySelectorAll('.time').forEach(x=>{if(x.textContent!==time)x.textContent=time});
  }
  root.classList.toggle('urgent',n!==null&&n<=30&&s.phase==='talk');
- if(n!==lastClock&&n!==null)fx.tick(n,s);
+ if(!s.paused&&n!==lastClock&&n!==null)fx.tick(n,s);
  lastClock=n;
 }
 setInterval(clock,200);
@@ -302,9 +316,30 @@ function seats(){
  modal('เลือกที่นั่ง',`<p>คุณอยู่ที่นั่ง ${seat+1} เลือกตำแหน่งใหม่เพื่อเลื่อนลำดับบนจอทีวี</p>
  <div class="seat-list">${s.players.map((p,i)=>btn('move:'+p.id,pad(i+1)+face(p.avatar)+'<b>'+esc(p.name)+'</b>',i===seat?'':'light','',i===seat)).join('')}</div>`);
 }
+function updateBreak(){
+ if(!s.paused){
+  if(intermission.open)intermission.close();
+  root.classList.remove('on-break');
+  return;
+ }
+ if(!intermission.open){
+  hide();
+  window.clearExpressions();
+  root.classList.add('on-break');
+  document.querySelectorAll('.burst').forEach(el=>el.remove());
+  intermission.showModal();
+ }
+ const resume=intermission.querySelector('button');
+ resume.hidden=!host();
+ resume.disabled=!socket.connected;
+ intermission.querySelector('.break-stage').textContent='รอบ '+s.round+' · '+phaseLabel[s.phase];
+ intermission.querySelector('.break-info').textContent=!socket.connected?'กำลังเชื่อมต่อกับห้องอีกครั้ง…':
+  host()?'พร้อมแล้วกดเล่นต่อได้เลย':'รอเจ้าของห้องกดเล่นต่อ';
+}
 function options(){
  modal('ห้อง '+s.code,`<div class="stack">
  ${s.me?'<p>'+name(s.me)+(host()?' · เจ้าของห้อง':'')+'</p>':s.tvHost?'<p>ทีวี · เจ้าของห้อง</p>':'<p>ทีวี · จอกลาง</p>'}
+ ${host()&&s.deadline?btn('pause','พักเกม','light','pause'):''}
  <button type="button" data-do="copy" class="btn mint" aria-live="polite">คัดลอกรหัสห้อง</button>
  ${btn('rules','วิธีเล่น','light')+(document.fullscreenEnabled?btn('full',document.fullscreenElement?'ออกจากเต็มจอ':'เต็มจอ','light','full'):'')}
  ${host()&&s.round?btn('reset','จบเกมและกลับห้องรอ'):''}
@@ -334,8 +369,8 @@ function deal(zone,changed){
   <div id="confirmed"><div class="badges">${s.players.map(p=>`<span class="badge">${face(p.avatar)+ico('check')}</span>`).join('')}</div>
   <p></p>${s.me?btn('confirm','เข้าใจแล้ว','wide','check'):''}</div>`,'dealing');
   if(!s.me){
-   // Prepare both TV gestures during the card phase, before the first turn.
-   for(const pose of ['ask','answer']){
+   // Warm the TV sprites before the first turn.
+   for(const pose of (s.settings.reactions?['ask','answer','laugh','angry','shock','sweat']:['ask','answer'])){
     const img=new Image();img.fetchPriority='low';img.src='assets/poses/'+pose+'.png';
    }
   }
@@ -368,9 +403,10 @@ function updateTile(button,status,disabled,marker){
 function talk(zone,prev){
  if(!s.me){
   window.arena(zone,s);
-  if(s.tvHost){
-   const stage=zone.querySelector('.ar-stage');
-   const control=stage.querySelector('.tv-turn');
+  const stage=zone.querySelector('.ar-stage');
+  const control=stage.querySelector('.tv-turn');
+  if(!s.tvHost)control?.remove();
+  else{
    const key=s.target?'answered':!player(s.asker)?.online?'skip':'';
    if(control?.dataset.do!==key){
     control?.remove();
@@ -405,20 +441,28 @@ function talk(zone,prev){
  }
  for(const r of s.reactions){
  if(prev?.reactions?.some(x=>x.from===r.from&&x.at===r.at))continue;
- const bounds=id=>$('#talkers [data-do="person:'+id+'"]').getBoundingClientRect();
- const from=bounds(r.from),to=bounds(r.target);
- const bubble=document.createElement('div');
+ const portrait=id=>$('#talkers [data-do="person:'+id+'"] .portrait');
+ const frame=portrait(r.target),to=frame.getBoundingClientRect();
+ window.showExpression(frame,player(r.target).avatar,r.emoji);
+ const bubble=document.createElement('b');
+ bubble.setAttribute('aria-hidden','true');
  bubble.className='burst';
- bubble.style.left=(to.left+to.width/2)+'px';bubble.style.top=(to.top+to.height*.34)+'px';
+ bubble.style.fontSize=(to.width*.58)+'px';
+ bubble.style.top=to.height/2+'px';
  bubble.textContent=r.emoji;
- document.body.append(bubble);
+ // Keep the face and the turn label visible, even while the list scrolls.
+ const corner='translate(-55%,-62%) scale(.62)';
+ bubble.style.transform=corner;
+ frame.after(bubble);
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){setTimeout(()=>bubble.remove(),1200);continue}
- const toss=r.emoji==='🍅';
- const anim=bubble.animate(toss?[
+ const from=portrait(r.from).getBoundingClientRect();
+ const anim=bubble.animate(r.emoji==='🍅'?[
  {transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(.45)`},
- {transform:`translate(${(from.x-to.x)/2}px,${(from.y-to.y)/2-70}px) rotate(180deg)`,offset:.2},
- {transform:'rotate(360deg) scale(1.3)',offset:.4},{transform:'rotate(360deg)',offset:.7},{opacity:0,transform:'translateY(24px) rotate(360deg)'}
- ]:[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.65},{opacity:0}],{duration:1500});
+ {transform:`translate(${(from.x-to.x)/2}px,${(from.y-to.y)/2-70}px) rotate(180deg)`,offset:.18},
+ {transform:'rotate(360deg) scale(1.25)',offset:520/1500},
+ {transform:corner+' rotate(360deg)',offset:.49},
+ {opacity:1,transform:corner+' rotate(360deg)',offset:.8},{opacity:0,transform:corner+' rotate(360deg)'}
+ ]:[{opacity:0,transform:'scale(.45)'},{opacity:1,transform:corner,offset:.16},{opacity:1,transform:corner,offset:.78},{opacity:0,transform:corner}],{duration:1500});
  anim.onfinish=()=>bubble.remove();
  }
 }
@@ -477,11 +521,12 @@ socket.on('state',v=>{
  trackReward(v);
  const changed=prev?.phase!==s.phase||prev.code!==s.code||prev.me!==s.me||prev.roundId!==s.roundId;
  if(changed){
- hide();lastClock=null;frame();
+ window.clearExpressions();hide();lastClock=null;frame();
  document.querySelectorAll('.burst').forEach(el=>el.remove());
  }else if(!s.me){
  if(prev.players.length!==s.players.length)$('.hud-details span').innerHTML=ico('users')+' '+s.players.length+'/11';
  }
+ if(v.paused||intermission.open)updateBreak();
  notebook.sync(v);
  const zone=$('.stage');
  switch(s.phase){
@@ -494,6 +539,7 @@ socket.on('state',v=>{
  if(changed||prev.host!==s.host){
   window.ending(zone,s,a=>a==='reset'?reset():act(a));
   if(s.me)zone.querySelector('.fin-hero').insertAdjacentHTML('beforeend',btn('book','เปิดสมุดเทียบผลเฉลย','quiet','book'));
+  if(s.me&&wardrobe.recent.length)zone.querySelector('.fin-hero').insertAdjacentHTML('beforeend',wardrobe.notice());
   if(s.me&&unlockedRound===s.me+'-'+s.round){
    const notice=document.createElement('div');
    notice.className='quest complete';
@@ -513,6 +559,12 @@ document.addEventListener('click',async e=>{
  if(!key)return;
  const [a,id]=key.split(':');
  switch(a){
+ case 'pause':case 'resumeGame':{
+  const button=e.target.closest('button');
+  button.disabled=true;
+  try{await act(a)}finally{button.disabled=false}
+  return;
+ }
  case 'book':return notebook.open(id);
  case 'mark':return notebook.mark(id,key.split(':')[2],e.target.closest('button'));
  case 'copy':return copyRoom(e.target.closest('button'));

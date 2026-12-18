@@ -1,0 +1,28 @@
+.wardrobe{border:1px solid #81718c;background:#241e35;border-radius:15px;overflow:hidden}
+.wardrobe summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:48px;padding:10px 14px;font-weight:600}
+.wardrobe summary::-webkit-details-marker{display:none}
+.wardrobe summary span{margin-left:auto;font-size:14px;color:var(--mint)}
+.wardrobe summary::after{content:"";width:8px;height:8px;border:2px solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 4px}
+.wardrobe[open] summary::after{transform:rotate(225deg);margin-bottom:-3px}
+.wardrobe-stage{display:flex;justify-content:center;position:relative;padding-top:8px;background:radial-gradient(ellipse at bottom,#89475870,#170f2170),url(assets/scenes/office.png) center 20%/cover;border-bottom:3px solid #fd9951}
+.wardrobe-preview{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1;width:min(45%,22dvh,156px)}
+.wardrobe-preview img{position:absolute;max-width:none;width:400%;height:300%}
+.wardrobe-current{position:absolute;bottom:0;right:0;border-radius:8px 0 0;background:#221932ee;color:var(--gold);font-size:13px;padding:2px 6px}
+.wardrobe-grid{display:grid;gap:7px;padding:10px}
+.wardrobe-grid label{display:flex;align-items:center;gap:12px;position:relative;border:1px solid #574968;background:#352d49;border-radius:12px;padding:8px 10px;cursor:pointer}
+.wardrobe-grid label:has(:checked){border-color:var(--mint);background:#17383b}
+.wardrobe-grid label:has(:focus-visible){outline:2px solid var(--gold)}
+.wardrobe-grid label:has(:disabled){background:#1c172c;cursor:default}
+.wardrobe-grid label:has(:disabled) img{filter:saturate(.5)}
+.wardrobe-grid input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:inherit}
+.wardrobe-grid :is(img,svg){width:38px;height:38px;object-fit:contain;flex:none}
+.wardrobe-grid b,.wardrobe-grid small,.new-gear small,.new-gear b{display:block}
+.wardrobe-grid b{font-size:15px}
+.wardrobe-grid small{font-size:13px}
+.wardrobe-grid i{margin-left:auto;font-style:normal;color:var(--mint)}
+.wardrobe-grid :checked~i::before{content:"✓"}
+.wardrobe-grid :disabled~i::before{content:"ล็อก";color:#eecc93;font-size:13px;white-space:nowrap}
+.new-gear{display:flex;align-items:center;justify-content:center;gap:.3em;border:1px solid #fac271;border-radius:14px;padding:.6em .9em;margin-top:1em;background:#36233a;text-align:left;font-size:14px}
+.new-gear img{width:2.4em}
+.new-gear b{color:var(--gold)}
+.new-gear small{font-size:13px}

@@ -151,14 +151,39 @@ async function profile(p, name, n) {
     .click();
   await p.locator('#profileForm button:not([type=button])').click();
 }
-async function checkTVFooter(screen) {
-  const last = await screen.locator('.fin-row').last().boundingBox();
-  const button = await screen
-    .locator('.fin-action button')
-    .first()
-    .boundingBox();
+async function checkTVFooter(screen, phase) {
+  // The reveal and score screens share their heading and rows.
+  const root = screen.locator('#root[data-phase="' + phase + '"]');
+  await root.waitFor({ state: 'visible' });
+  const row = root.locator('.fin-row').last();
+  const control = root.locator('.fin-action button').first();
+  await Promise.all([row.waitFor({ state: 'visible' }), control.waitFor({ state: 'visible' })]);
+  await settled(screen, '.fin-row:last-child');
+  const last = await row.boundingBox();
+  const button = await control.boundingBox();
   assert.ok(last.y + last.height <= button.y, 'controls cover the last score');
   assert.ok(button.y + button.height <= screen.viewportSize().height);
+}
+
+async function checkBreak(owner, other, label) {
+  await click(owner, 'options');
+  await click(owner, 'pause');
+  const overlay = '#intermission[open]';
+  await Promise.all([owner, other].map((p) => p.locator(overlay).waitFor()));
+  await settled(owner, overlay);
+  const time = await owner.locator(overlay + ' .time').textContent();
+  assert.match(time, /^\d+:\d{2}$/);
+  assert.equal(await other.locator(overlay + ' .time').innerText(), time);
+  assert(!(await button(other, 'resumeGame').isVisible()));
+  await other.keyboard.press('Escape');
+  assert(await other.locator(overlay).isVisible());
+  await shot(owner, label + '-paused');
+  await sleep(1100);
+  assert.equal(await owner.locator(overlay + ' .time').textContent(), time);
+  await click(owner, 'resumeGame');
+  await Promise.all(
+    [owner, other].map((p) => p.locator(overlay).waitFor({ state: 'hidden' })),
+  );
 }
 
 async function checkTVHost() {
@@ -186,7 +211,16 @@ async function checkTVHost() {
   );
   assert.equal(await host.locator('.quest strong').innerText(), 'Developer');
   await shot(host, 'unlocked');
+  await host.locator('input[name=avatar][value="12"]').check();
+  await host.locator('.wardrobe summary').click();
+  await host.locator('input[name=accessory][value=star]').check();
+  await host.locator('.wardrobe-preview[data-accessory=star]').waitFor();
+  await host
+    .locator('.wardrobe')
+    .evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await shot(host, 'wardrobe');
   await profile(host, 'Developer', 12);
+  await host.locator('.lb-step[data-accessory=star]').waitFor();
   await click(host, 'ready');
   const phones = [];
   for (let n = 2; n <= 11; n++) phones.push(await bot(n, code));
@@ -196,6 +230,12 @@ async function checkTVHost() {
   await settled(screen, '.lb-seat:last-child .lb-run');
   await shot(screen, 'owner-full');
   await click(screen, 'start');
+  await host.locator('#hold').focus();
+  await host.keyboard.down('Space');
+  await host.locator('#secret').waitFor();
+  await checkBreak(screen, host, 'tv');
+  assert(await host.locator('#secret').isHidden());
+  await host.keyboard.up('Space');
   await click(host, 'confirm');
   for (const c of phones) await c.act('confirm');
   await screen
@@ -210,6 +250,9 @@ async function checkTVHost() {
     await click(host, 'ask:' + st.eligible[0]);
   }
   await button(screen, 'answered').waitFor();
+  await screen
+    .locator('.ar-slot[data-avatar="12"] .ar-portrait[data-accessory=star]')
+    .waitFor();
   await shot(screen, 'owner-talk');
   await click(screen, 'answered');
   await poll(() => phones[0].s.asker !== st.asker, 'TV turn change failed');
@@ -225,11 +268,11 @@ async function checkTVHost() {
   }
   await settled(screen, '.fin-hero h1');
   assert.equal(await screen.locator('.quest').count(), 0);
-  await checkTVFooter(screen);
+  await checkTVFooter(screen, 'reveal');
   await shot(screen, 'owner-reveal');
   await click(screen, 'scores');
   await settled(screen, '.fin-hero h1');
-  await checkTVFooter(screen);
+  await checkTVFooter(screen, 'scores');
   await shot(screen, 'owner-scores');
   await click(screen, 'next');
   await screen.locator('#root[data-phase=cards]').waitFor();
@@ -275,6 +318,7 @@ async function run() {
   assert.ok(
     !(await host.locator('#profileForm').innerText()).includes('Developer'),
   );
+  assert.equal(await host.locator('.wardrobe input:disabled').count(), 3);
   await shot(host, 'locked');
   await profile(host, 'พี่มาย', 1);
   await host.waitForURL(/room=CP/);
@@ -472,6 +516,8 @@ async function run() {
     async () => (await tv.locator('.ar-to').textContent()) === targetName,
     'TV did not show the selected player',
   );
+  await checkBreak(host, tv, 'phone');
+  assert.equal(state().target, target);
   await shot(tv, 'tv-question');
   await click(host, 'person:' + target);
   await click(host, 'react:2');
@@ -480,11 +526,34 @@ async function run() {
       state().reactions.some((r) => r.target === target && r.emoji === '🍅'),
     'UI reaction missing',
   );
-  await tv.waitForFunction(() => {
-    const layer = document.querySelector('.ar-reaction');
-    return layer && Number(getComputedStyle(layer).opacity) > 0.8;
-  });
-  await shot(tv, 'tv-tomato');
+  // Sample both animations at the same instant after impact, even when a
+  // busy machine takes longer than the entire splash to decode a PNG.
+  async function checkTomato(page, selector, shotName) {
+    const sticker = page.locator(selector);
+    await sticker.evaluate((el) => {
+      const animation = el.getAnimations()[0];
+      animation.pause();
+      animation.currentTime = 1050;
+    });
+    const face = page.locator('.expression:has(img[data-pose=angry])');
+    await face.waitFor({ state: 'visible' });
+    const a = await sticker.boundingBox(),
+      b = await face.boundingBox();
+    const x = b.x + b.width / 2;
+    assert.ok(x < a.x || x > a.x + a.width, shotName + ' obscures the face');
+    assert.ok(
+      await sticker.evaluate(
+        (el) => Number(getComputedStyle(el).opacity) > 0.8,
+      ),
+      shotName + ' faded early',
+    );
+    await shot(page, shotName);
+    await sticker.evaluate((el) => el.getAnimations()[0].play());
+  }
+  await Promise.all([
+    checkTomato(host, '.burst', 'phone-tomato'),
+    checkTomato(tv, '.ar-reaction', 'tv-tomato'),
+  ]);
   await click(host, 'book');
   await click(host, 'book:history');
   await host.locator('.nb-history em').getByText('ตอนนี้').waitFor();
@@ -575,6 +644,17 @@ async function run() {
   await click(host, 'close');
   await click(host, 'scores');
   await phase('scores');
+  for (const p of [host, tv]) {
+    assert.equal(
+      await p.locator('.fin-round-card[data-kind=tomato]').count(),
+      1,
+    );
+    assert.equal(
+      await p.locator('.fin-round-card[data-kind=suspect]').count(),
+      1,
+    );
+  }
+  console.log('PASS pause, reaction and round awards');
   await click(host, 'next');
   await phase('cards', false);
   assert.equal(

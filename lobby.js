@@ -143,6 +143,8 @@
         seat.avatar = p.avatar;
         window.seatedPose(sprite,p.avatar);
       }
+      const accessory=p.accessory||'';
+      if(sprite.parentNode.dataset.accessory!==accessory)sprite.parentNode.dataset.accessory=accessory;
       const self = state.me === p.id;
       const status = !p.online ? 'off' : p.ready ? 'check' : 'dots';
       if (status !== node.dataset.status) {

@@ -20,7 +20,7 @@ function ensure(ok, message = 'ทำรายการนี้ไม่ได�
 const { locations, questions, customRoles } = require('./content.cjs')
 // A reserved id outside the player id format. Only the authenticated TV socket can act as this id.
 const TV_HOST = 'tv-host'
-const TV_COMMANDS = new Set(['settings', 'start', 'reset', 'next', 'scores', 'answered', 'skip'])
+const TV_COMMANDS = new Set(['settings', 'start', 'reset', 'next', 'scores', 'answered', 'skip', 'pause', 'resumeGame'])
 const EMOJI = ['🤨', '😂', '🍅', '💨', '👀', '❤️', '🚨', '🐛']
 const BALLOT_MS = 850
 const TURN_HISTORY_LIMIT = 100
@@ -36,6 +36,7 @@ function init(room) {
 function reset(room) {
   room.phase = 'lobby'
   room.deadline = null
+  room.pausedAt = null
   room.round = 0
   room.stats = {}
   room.history = []
@@ -99,7 +100,7 @@ function startRound(room, now) {
     roles: Object.fromEntries(players.map(id => [id, spies.includes(id) ? 'สายลับ' : roles.pop()])),
     confirmed: [], asker: null, previous: null, target: null, answered: [], early: [],
     turns: [], turnCount: 0, respondents: [],
-    reactions: [], candidates: [], votes: [], runoff: false, shown: 0, caught: null
+    reactions: [], tomatoes: {}, candidates: [], votes: [], runoff: false, shown: 0, caught: null
   }
   phase(room, 'cards', now + 25_000)
 }
@@ -202,6 +203,26 @@ function awards(room) {
   })
 }
 
+function roundAwards(room) {
+  const { result, tomatoes = {} } = room.game
+  const votes = Object.fromEntries(ids(room).map(id =>
+    [id, result.ballots.filter(b => b.target === id).length]))
+  const prizes = []
+  // A correct last guess saves the team, but a spy was still caught.
+  if (result.spyWin && result.ballots.length && !result.spies.includes(result.caught)) {
+    const winners = result.spies.filter(id => votes[id] === 0)
+    if (winners.length) prizes.push({ kind: 'stealth', title: 'สายลับเนียนกริบ', winners, value: 0 })
+  }
+  for (const [kind, title, counts] of [
+    ['suspect', 'ผู้ต้องสงสัยอันดับหนึ่ง', votes],
+    ['tomato', 'ขวัญใจมะเขือเทศ', tomatoes]
+  ]) {
+    const value = Math.max(0, ...Object.values(counts))
+    if (value) prizes.push({ kind, title, winners: ids(room).filter(id => counts[id] === value), value })
+  }
+  return prizes
+}
+
 // All clocks are on the server. Deadlines advance from the previous deadline
 // rather than the poll time, including when the server wakes after a pause.
 function advance(room, now) {
@@ -217,6 +238,7 @@ function advance(room, now) {
 }
 
 function tick(room, now = Date.now()) {
+  if (room.pausedAt != null) return false
   let changed = false
   while (room.deadline != null && now >= room.deadline) {
     advance(room, room.deadline)
@@ -280,7 +302,11 @@ function talkAction(room, id, msg, now) {
       ensure(target !== id && ids(room).includes(target), 'เลือกเพื่อนในห้อง')
       ensure(!g.reactions.some(r => r.from === id && now - r.at < 5000), 'เว้นช่วงส่ง 5 วินาที')
       g.reactions.push({ from: id, target, emoji, at: now })
-      if (emoji === '🍅') room.stats[target].tomatoes++
+      if (emoji === '🍅') {
+        room.stats[target].tomatoes++
+        g.tomatoes ??= {} // A saved round from before per-round prizes.
+        g.tomatoes[target] = (g.tomatoes[target] ?? 0) + 1
+      }
       return
     default: throw new Error('ใช้คำสั่งนี้ระหว่างสืบสวนไม่ได้')
   }
@@ -297,10 +323,31 @@ function action(room, id, msg, now = Date.now()) {
   ensure(before === room.phase, 'หมดเวลาสำหรับขั้นตอนนี้แล้ว')
   const { type } = msg
   const g = room.game
-  if (['settings', 'start', 'reset', 'next', 'advance', 'scores'].includes(type)) {
+  if (['settings', 'start', 'reset', 'next', 'advance', 'scores', 'pause', 'resumeGame'].includes(type)) {
     ensure(id === room.host, 'เฉพาะเจ้าของห้องเท่านั้น')
   }
   if (type === 'reset' && room.phase !== 'lobby') return reset(room)
+  if (type === 'resumeGame') {
+    ensure(room.pausedAt != null, 'เกมไม่ได้พักอยู่')
+    const delay = Math.max(0, now - room.pausedAt)
+    room.deadline += delay
+    if (room.phase === 'count') g.countStart += delay
+    if (room.phase === 'talk') {
+      // Retain the remaining cooldown, without replaying a pre-pause effect.
+      for (const r of g.reactions) {
+        r.at += delay
+        r.hidden = true
+      }
+    }
+    room.pausedAt = null
+    return
+  }
+  ensure(room.pausedAt == null, 'กำลังพักเกม รอเจ้าของห้องเล่นต่อ')
+  if (type === 'pause') {
+    ensure(room.deadline != null, 'พักได้เฉพาะช่วงที่จับเวลา')
+    room.pausedAt = now
+    return
+  }
   if (type === 'advance') {
     ensure(room.phase !== 'last' || !room.players.some(p => p.id === g.caught && p.online),
       'รอสายลับทายสถานที่ก่อน')
@@ -351,9 +398,11 @@ function action(room, id, msg, now = Date.now()) {
 function view(room, id, now = Date.now()) {
   const { code, host, phase, deadline, round, settings, game: g } = room
   const me = ids(room).includes(id) ? id : null
-  const players = room.players.map(({ id, name, avatar, online, ready }) =>
-    ({ id, name, avatar, online, ready: !!ready, score: room.stats[id]?.score ?? 0 }))
-  const out = { code, host, me, players, phase, now, deadline, round, settings, locations: pool(settings) }
+  const players = room.players.map(({ id, name, avatar, accessory = '', online, ready }) =>
+    ({ id, name, avatar, accessory, online, ready: !!ready, score: room.stats[id]?.score ?? 0 }))
+  const paused = room.pausedAt != null
+  const out = { code, host, me, players, phase, now, deadline, paused, round, settings, locations: pool(settings) }
+  if (paused) out.remainingMs = deadline - room.pausedAt
   if (id === TV_HOST && host === TV_HOST) out.tvHost = true
   if (g) out.roundId = g.roundId ?? null
   if (g && phase !== 'cards') {
@@ -377,7 +426,7 @@ function view(room, id, now = Date.now()) {
       Object.assign(out, {
         asker: g.asker, target: g.target, eligible: eligible(room), early: g.early,
         hints: settings.hints ? questions : [],
-        reactions: g.reactions.filter(r => now - r.at < 4000)
+        reactions: paused ? [] : g.reactions.filter(r => !r.hidden && now - r.at < 4000)
       })
       break
     case 'vote':
@@ -399,7 +448,9 @@ function view(room, id, now = Date.now()) {
     case 'reveal':
     case 'scores':
       out.result = g.result
-      if (phase === 'scores') Object.assign(out, { finished: complete(room), awards: awards(room) })
+      if (phase === 'scores') Object.assign(out, {
+        finished: complete(room), awards: awards(room), roundAwards: roundAwards(room)
+      })
       break
   }
   return out

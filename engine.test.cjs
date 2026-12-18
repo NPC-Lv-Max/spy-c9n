@@ -46,6 +46,7 @@ test('strict lobby inputs, readiness and distinct custom locations', () => {
 
 test('hidden roles and player-specific information survive a JSON server restart', () => {
   const room = roomWith(11)
+  room.players[1].accessory = 'star'
   start(room, { spies: 2, category: 'general' })
   assert.equal(view(room, null).locations.length, 20)
   const snapshot = JSON.parse(JSON.stringify(room))
@@ -54,7 +55,9 @@ test('hidden roles and player-specific information survive a JSON server restart
   }
   assert.equal(view(room, 'not-in-room').secret, undefined)
   assert.deepEqual(view(room, null).players.map(p => Object.keys(p)),
-    room.players.map(() => ['id', 'name', 'avatar', 'online', 'ready', 'score']))
+    room.players.map(() => ['id', 'name', 'avatar', 'accessory', 'online', 'ready', 'score']))
+  assert.equal(view(room, null).players[0].accessory, '')
+  assert.equal(view(room, null).players[1].accessory, 'star')
   assert.equal(view(room, null).secret, undefined)
   assert.throws(() => act(room, 'p1', 'reset'))
   act(room, room.host, 'reset')
@@ -227,6 +230,26 @@ test('second tie including abstentions ends round and credits spy escape exactly
   assert.equal(result.caught, null)
   assert.equal(result.gains[result.spies[0]], 6)
   assert.equal(tick(room, 900_001), false)
+  act(room, room.host, 'scores')
+  assert.deepEqual(view(room, null).roundAwards, [])
+})
+
+test('a tied runoff names both most-suspected players, without double-counting the first vote', () => {
+  const room = roomWith()
+  start(room)
+  act(room, room.host, 'advance')
+  act(room, room.host, 'advance')
+  for (let vote = 0; vote < 2; vote++) {
+    const time = room.deadline - 10
+    act(room, 'p2', 'vote', { target: 'p1' }, time)
+    act(room, 'p3', 'vote', { target: 'p0' }, time)
+    tick(room, room.deadline)
+    tick(room, room.deadline)
+    if (room.phase === 'tie') tick(room, room.deadline)
+  }
+  act(room, room.host, 'scores')
+  assert.deepEqual(view(room, null).roundAwards.find(prize => prize.kind === 'suspect'),
+    { kind: 'suspect', title: 'ผู้ต้องสงสัยอันดับหนึ่ง', winners: ['p0', 'p1'], value: 1 })
 })
 
 test('only the caught spy can use the shared last chance', () => {
@@ -311,4 +334,149 @@ test('11 voters including both spies · 5–5–1 goes to a two-person runoff, 6
   tick(room, room.deadline)
   assert.equal(room.phase, 'last')
   assert.equal(view(room, null).caught, spy)
+  act(room, spy, 'guess', { location: room.game.location }, room.deadline - 1)
+  act(room, room.host, 'scores')
+  // Only the final votes count. Neither spy earns stealth after a last chance.
+  assert.deepEqual(view(room, null).roundAwards, [
+    { kind: 'suspect', title: 'ผู้ต้องสงสัยอันดับหนึ่ง', winners: [spy], value: 6 }
+  ])
+})
+
+test('pausing is host-only, survives restart and follows a host change', () => {
+  let room = roomWith()
+  assert.throws(() => act(room, room.host, 'pause'))
+  start(room)
+  assert.throws(() => act(room, room.host, 'resumeGame'))
+  assert.throws(() => act(room, 'p1', 'pause'))
+  act(room, 'p1', 'confirm')
+  act(room, room.host, 'pause')
+  assert.equal(view(room, 'p1', 1).paused, true)
+  for (const type of ['pause', 'confirm', 'advance']) assert.throws(() => act(room, room.host, type))
+  assert.throws(() => act(room, 'p1', 'resumeGame'))
+  assert.throws(() => act(room, 'p1', 'reset'))
+  room = JSON.parse(JSON.stringify(room))
+  assert.equal(tick(room, 120_000), false)
+  const screen = view(room, null, 120_000)
+  assert.equal(screen.phase, 'cards')
+  assert.equal(screen.remainingMs, 25_000)
+  assert.equal(screen.secret, undefined)
+  assert.deepEqual(screen.confirmed, ['p1'])
+  room.host = 'p2'
+  assert.throws(() => act(room, 'p0', 'resumeGame', {}, 120_000))
+  act(room, 'p2', 'resumeGame', {}, 120_000)
+  assert.equal(room.deadline, 145_000)
+  assert.equal(view(room, 'p1').remainingMs, undefined)
+  assert.equal(tick(room, 144_999), false)
+  assert.equal(tick(room, 145_000), true)
+  act(room, room.host, 'pause', {}, 145_001)
+  act(room, room.host, 'reset', {}, 145_002)
+  assert.equal(view(room, 'p1').paused, false)
+  assert.equal(room.phase, 'lobby')
+})
+
+test('TV owner pauses a live question without resetting the reaction cooldown or replaying it', () => {
+  const room = roomWith()
+  room.host = TV_HOST
+  start(room)
+  tick(room, 25_000)
+  const { asker, eligible: [target] } = view(room, TV_HOST)
+  const reaction = { emoji: '🍅', target }
+  act(room, asker, 'ask', { target }, 25_001)
+  act(room, asker, 'react', reaction, 25_002)
+  act(room, TV_HOST, 'pause', {}, 27_002)
+  assert.equal(view(room, TV_HOST, 27_003).reactions.length, 0)
+  assert.throws(() => act(room, TV_HOST, 'answered', {}, 27_003))
+  assert.throws(() => act(room, target, 'answered', {}, 27_003))
+  assert.throws(() => act(room, asker, 'early', {}, 27_003))
+  assert.throws(() => act(room, null, 'resumeGame', {}, 27_003))
+  act(room, TV_HOST, 'resumeGame', {}, 87_002)
+  assert.equal(view(room, TV_HOST, 87_002).reactions.length, 0)
+  assert.equal(view(room, TV_HOST).target, target)
+  assert.throws(() => act(room, asker, 'react', reaction, 90_001))
+  act(room, asker, 'react', reaction, 90_002)
+  act(room, TV_HOST, 'answered', {}, 90_003)
+  assert.equal(view(room, TV_HOST).asker, target)
+})
+
+test('partial votes stay secret and counting, runoff and last chance retain exact time', () => {
+  const room = roomWith()
+  start(room)
+  act(room, room.host, 'advance')
+  act(room, room.host, 'advance')
+  const spy = room.game.spies[0]
+  const [rival, a, b] = room.players.map(p => p.id).filter(id => id !== spy)
+  act(room, a, 'vote', { target: spy }, 1)
+  act(room, room.host, 'pause', {}, 100)
+  assert.equal(view(room, null, 50_100).ballots, undefined)
+  assert.equal(view(room, b, 50_100).myVote, null)
+  assert.equal(view(room, a, 50_100).myVote, spy)
+  assert.throws(() => act(room, b, 'vote', {target: rival}, 50_100))
+  act(room, room.host, 'resumeGame', {}, 50_100)
+  act(room, b, 'vote', { target: rival }, 50_101)
+  tick(room, 80_000)
+  assert.equal(room.phase, 'count')
+  act(room, room.host, 'pause', {}, 81_300)
+  assert.equal(tick(room, 91_300), false)
+  assert.equal(view(room, null).ballots.length, 1)
+  act(room, room.host, 'resumeGame', {}, 91_300)
+  assert.equal(tick(room, 91_699), false)
+  assert.equal(tick(room, 91_700), true)
+  assert.equal(view(room, null).ballots.length, 2)
+  tick(room, 93_700)
+  assert.equal(room.phase, 'tie')
+  act(room, room.host, 'pause', {}, 94_000)
+  assert.equal(view(room, null).remainingMs, 29_700)
+  act(room, room.host, 'resumeGame', {}, 114_000)
+  tick(room, 143_700)
+  assert.equal(room.phase, 'vote')
+  act(room, b, 'vote', { target: spy }, 144_000)
+  tick(room, 176_550)
+  assert.equal(room.phase, 'last')
+  act(room, room.host, 'pause', {}, 191_549)
+  assert.throws(() => act(room, spy, 'guess', { location: room.game.location }, 191_550))
+  assert.equal(view(room, null).remainingMs, 1)
+  act(room, room.host, 'resumeGame', {}, 210_000)
+  tick(room, 210_001)
+  assert.equal(room.phase, 'reveal')
+  assert.throws(() => act(room, room.host, 'pause'))
+  act(room, room.host, 'scores')
+  assert.throws(() => act(room, room.host, 'pause'))
+})
+
+test('round awards count ties and zero-vote spy escapes separately from cumulative scoring', () => {
+  const room = roomWith(6)
+  start(room, { spies: 2 })
+  act(room, room.host, 'advance')
+  const spies = room.game.spies
+  const [a, b, c, d] = room.players.map(p => p.id).filter(id => !spies.includes(id))
+  for (const sender of [c, d]) {
+    for (const [index, target] of [a, b].entries()) {
+      act(room, sender, 'react', { target, emoji: '🍅' }, index * 5000)
+    }
+  }
+  assert.equal(view(room, null).roundAwards, undefined)
+  act(room, room.host, 'advance', {}, 20_000)
+  for (const from of [...spies, b, c]) act(room, from, 'vote', { target: a }, 20_001)
+  tick(room, 55_400)
+  assert.equal(view(room, null).roundAwards, undefined)
+  act(room, room.host, 'scores')
+  const prizes = [
+    { kind: 'stealth', title: 'สายลับเนียนกริบ', winners: spies, value: 0 },
+    { kind: 'suspect', title: 'ผู้ต้องสงสัยอันดับหนึ่ง', winners: [a], value: 4 },
+    { kind: 'tomato', title: 'ขวัญใจมะเขือเทศ', winners: [a,b], value: 2 }
+  ]
+  for (const id of [null, a, spies[0]]) assert.deepEqual(view(room, id).roundAwards, prizes)
+  assert.equal(room.stats[a].score, 0)
+  assert.equal(room.stats[spies[0]].score, 6)
+  for (const target of [null, d]) {
+    act(room, room.host, 'next')
+    act(room, room.host, 'advance')
+    if (target) act(room, a, 'react', { target, emoji: '🍅' })
+    act(room, room.game.spies[0], 'guess', { location: room.game.location })
+    act(room, room.host, 'scores')
+    assert.deepEqual(view(room, null).roundAwards, target ? [
+      { kind: 'tomato', title: 'ขวัญใจมะเขือเทศ', winners: [d], value: 1 }
+    ] : [])
+    assert.deepEqual(view(room, null).awards.find(p => p.title === 'เป้าหมายของสังคม').winners, [a,b])
+  }
 })

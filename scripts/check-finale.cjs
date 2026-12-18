@@ -50,6 +50,20 @@ function fixture({ tv, spyWin = false, leaders }) {
     },
     awards: [
       { title: 'MVP', winners: players.slice(0, leaders).map((p) => p.id) },
+      { title: 'เนียนเหมือนทำงาน', winners: ['p7', 'p12'] },
+      { title: 'นักสืบแห่ง Code Passion', winners: ['p2'] },
+      { title: 'แพะประจำบริษัท', winners: ['p1'] },
+      { title: 'เป้าหมายของสังคม', winners: ['p1', 'p4'] },
+    ],
+    roundAwards: [
+      { kind: 'stealth', title: 'สายลับเนียนกริบ', winners: ['p12'], value: 0 },
+      {
+        kind: 'suspect',
+        title: 'ผู้ต้องสงสัยอันดับหนึ่ง',
+        winners: ['p6', 'p7'],
+        value: 4,
+      },
+      { kind: 'tomato', title: 'ขวัญใจมะเขือเทศ', winners: ['p1'], value: 8 },
     ],
   };
 }
@@ -209,10 +223,93 @@ async function check(browser, url, config) {
       .sort((a, b) => b.score - a.score)
       .map((p) => [p.name, result.gains[p.id], p.score]),
   );
+  const panel = page.locator('.fin-honors');
+  async function checkAwardFit() {
+    if (!tv) return;
+    const dimensions = await panel.evaluate((el) => {
+      const active = el.querySelector(
+        ':scope > div:not(.fin-switch):not([hidden])',
+      );
+      const controls = document.querySelector('.fin-action button');
+      return [
+        active.scrollHeight - active.clientHeight,
+        active.getBoundingClientRect().bottom -
+          controls.getBoundingClientRect().top,
+      ];
+    });
+    assert(
+      dimensions.every((value) => value <= 1),
+      'TV awards clipped ' + dimensions,
+    );
+  }
+  const roundButton = panel.getByRole('button', { name: 'รางวัลรอบนี้' });
+  const totalButton = panel.getByRole('button', { name: 'รางวัลสะสม' });
+  assert.equal(await panel.locator('.fin-round-card').count(), 3);
+  for (const { kind, winners, value } of state.roundAwards) {
+    const card = panel.locator('[data-kind=' + kind + ']');
+    assert.equal(
+      await card.locator('i').innerText(),
+      value + (kind === 'tomato' ? ' ลูก' : ' โหวต'),
+    );
+    assert.equal(
+      await card.locator('strong').innerText(),
+      winners
+        .map((id) => state.players.find((p) => p.id === id).name)
+        .join(' • '),
+    );
+  }
+  await checkAwardFit();
   await shot('scores');
+  if (tv && !reduced) {
+    await roundButton.evaluate((button) => {
+      const timer = button
+        .getAnimations({ subtree: true })
+        .find((a) => a.animationName === 'fin-rotate-awards');
+      timer.finish();
+    });
+  } else {
+    await totalButton.click();
+  }
+  await panel.locator('.fin-overall').waitFor();
+  assert.equal(await totalButton.getAttribute('aria-pressed'), 'true');
+  assert.equal(
+    await panel.locator('.fin-awards>div').count(),
+    state.awards.length,
+  );
+  await panel
+    .locator('.fin-awards>div')
+    .evaluateAll((rows) =>
+      Promise.all(
+        rows.flatMap((row) => row.getAnimations().map((a) => a.finished)),
+      ),
+    );
+  await assertLayout();
+  await checkAwardFit();
+  await shot('overall');
+  await roundButton.click();
+  assert.equal(await roundButton.getAttribute('aria-pressed'), 'true');
+  assert.equal(await panel.locator('.fin-overall').isHidden(), true);
+  assert.deepEqual(await page.evaluate(() => window.actions), []);
   const command = state.finished ? 'reset' : 'next';
   await page.locator('[data-finale=' + command + ']').click();
   assert.deepEqual(await page.evaluate(() => window.actions), [command]);
+  // Draw a round without usable highlights, then one with a room-wide tie.
+  const tomato = state.roundAwards[2];
+  state.roundAwards = [{ ...tomato, value: 0 }];
+  await render(page, state, 'scores');
+  assert.equal(await panel.count(), 0);
+  assert(await page.locator('.fin-awards').isVisible());
+  state.players.forEach((p) => {
+    p.name = 'เพื่อนร่วมงานคนที่' + p.avatar;
+  });
+  state.roundAwards = [{ ...tomato, winners: state.players.map((p) => p.id) }];
+  await render(page, state, 'scores');
+  await assertLayout();
+  assert.equal(
+    await panel.locator('.fin-round-card strong').textContent(),
+    state.players.map((p) => p.name).join(' • '),
+  );
+  await shot('tied');
   assert.deepEqual(errors, []);
   await page.close();
   console.log('PASS finale', name, width + 'x' + height);

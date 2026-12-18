@@ -11,7 +11,7 @@ const { Server } = require('socket.io');
 const game = require('./game.cjs');
 const { TV_HOST } = game;
 
-const publicFiles = new Set(['cast.js', 'sound.js', 'lobby.css', 'lobby.js', 'play.html', 'play.css', 'play.js', 'home.js', 'home.css', 'arena.js', 'arena.css', 'ending.js', 'ending.css', 'notebook.css', 'notebook.js']);
+const publicFiles = new Set(['cast.js', 'sound.js', 'lobby.css', 'lobby.js', 'play.html', 'play.css', 'play.js', 'home.js', 'home.css', 'arena.js', 'arena.css', 'ending.js', 'ending.css', 'notebook.css', 'notebook.js', 'wardrobe.js', 'wardrobe.css', 'outfits.css']);
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -173,10 +173,30 @@ function createServer({
   function persist() {
     if (store && !saveTimer && !closing) saveTimer = setTimeout(save, 150);
   }
+  function proofs(id, kinds) {
+    const unlocks = Object.fromEntries(kinds.map(kind => [kind, reward(id,kind)]));
+    return {seabus:reward(id), unlocks};
+  }
   function broadcast(s, now = Date.now()) {
+    const result = s.room.game?.result;
+    const prizes = new Map();
+    if (result) {
+      const {spies, spyWin, ballots} = result;
+      for (const player of s.room.players) {
+        const {id} = player;
+        const spy = spies.includes(id);
+        const kinds = [];
+        if (spy === spyWin) kinds.push('champ');
+        if (!spy && ballots.some(v => v.from === id && spies.includes(v.target))) kinds.push('detective');
+        prizes.set(id, kinds);
+        // An offline seat can miss the whole reveal. Keep only the earned item
+        // names in its private snapshot. Even an empty array earns Developer.
+        player.earned = [...new Set([...(player.earned || []), ...kinds])];
+      }
+    }
     for (const client of s.clients) {
       const view = game.view(s.room, client.data.id, now);
-      if (view.me && view.result) view.seabus = reward(view.me);
+      if (view.me && view.result) Object.assign(view, proofs(view.me,prizes.get(view.me)));
       client.emit('state', view);
     }
     persist();
@@ -256,12 +276,17 @@ function createServer({
   clock.unref();
 
   // A signed badge is separate from the token used to resume a particular seat.
-  const reward = id => id + '.' + createHmac('sha256', questKey).update('seabus:' + id).digest('base64url');
+  const reward = (id, kind='seabus') => id + '.' + createHmac('sha256', questKey).update(kind + ':' + id).digest('base64url');
+  const earned = (badge,kind) => typeof badge === 'string' && badge.length === 56 &&
+    badge === reward(badge.slice(0,12),kind);
   function checkProfile(room, msg, except) {
-    const badge = msg.seabus;
-    const valid = typeof badge === 'string' && badge.length === 56 &&
-      badge === reward(badge.slice(0,12));
-    return profile(room, msg, except, valid);
+    const valid = earned(msg.seabus);
+    const accessory = msg.accessory ?? '';
+    requireValue(['','star','champ','detective'].includes(accessory),'ไม่มีเครื่องแต่งกายนี้');
+    if (accessory) {
+      requireValue(accessory === 'star' ? valid : earned(msg.proof,accessory),'ทำภารกิจเพื่อปลดล็อกก่อน');
+    }
+    return {...profile(room, msg, except, valid), accessory};
   }
   io.on('connection', socket => {
     socket.emit('questKey', digest(questKey).slice(0,16));
@@ -354,7 +379,9 @@ function createServer({
         if (c.data.id === p.id) unlink(c, 'บัญชีนี้เปิดเกมในอีกหน้าต่างแล้ว');
       }
       p.online = true;
-      return {...attach(s, p.id), token:msg.token};
+      const seat = attach(s, p.id);
+      if (p.earned) seat.recovered = proofs(p.id, p.earned);
+      return {...seat, token:msg.token};
     });
     on('leave', () => {
       const code = socket.data.session?.room.code;

@@ -115,7 +115,8 @@
     const {from,target,emoji} = event;
     const src = stage.seats.get(from), dest = stage.seats.get(target);
     if(!src || !dest || !Object.hasOwn(stickers,emoji)) return;
-    const {actor,fx,x} = dest;
+    const {actor,fx,x,portrait} = dest;
+    window.showExpression(portrait.parentElement,Number(portrait.dataset.avatar),emoji);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const layer = element(fx,'div','ar-reaction');
     layer.innerHTML = svg(stickers[emoji]);
@@ -141,9 +142,11 @@
         {left:x+'%',top:y+'%',transform:'rotate(360deg) scale(.85)'}
       ],{duration:520,easing:'linear',fill:'both'});
       flight.onfinish = () => ball.remove();
+      const splat=pop+' translate('+(x>75?'-.35em':'.35em')+',-.30em) scale(.62)';
       show([
         {opacity:0,transform:pop+' scale(.1)'},{opacity:1,transform:pop+' scale(1.42)',offset:.06},
-        {opacity:1,transform:pop+' scale(1.1)',offset:.66},{opacity:0,transform:'translate(-50%,30%)'}
+        {opacity:1,transform:splat,offset:.21},{opacity:1,transform:splat,offset:.75},
+        {opacity:0,transform:splat+' translateY(30%)'}
       ],1690,520);
       move([{transform:'rotate(0)'},{transform:'rotate(-11deg)'},{transform:'rotate(5deg)'},{transform:'rotate(0)'}],400,520);
     } else if(emoji==='💨') {
@@ -196,6 +199,8 @@
     for(const p of state.players) {
       const seat = stage.seats.get(p.id);
       const role = p.id===state.asker ? 'ask' : p.id===state.target ? 'answer' : '';
+      const frame=seat.portrait.parentElement;
+      if(frame.dataset.accessory!==(p.accessory||''))frame.dataset.accessory=p.accessory||'';
       window.seatedPose(seat.portrait,p.avatar,role);
       for(const el of [seat.slot,seat.tag,seat.fx]) {
         if(el.dataset.role!==role) el.dataset.role = role;

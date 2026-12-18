@@ -122,7 +122,7 @@
   function arrange() {
     if (!active()) return;
     const phase = game?.phase || 'home';
-    const mode = ['vote', 'count', 'tie', 'last'].includes(phase) ? 'suspense' : phase;
+    const mode = game?.paused ? 'paused' : ['vote', 'count', 'tie', 'last'].includes(phase) ? 'suspense' : phase;
     output.gain.setTargetAtTime(game?.me ? .38 : .92, context.currentTime, .02);
     if (soundtrack === mode) return;
     silenceNotes();
@@ -178,7 +178,7 @@
     if (changed) lastTick = null;
     if (!active()) return;
     arrange();
-    if (!next) return;
+    if (!next || next.paused) return;
     const {phase} = next;
     if (changed) {
       if (phase === 'cards') cue('card');

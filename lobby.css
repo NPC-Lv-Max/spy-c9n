@@ -418,3 +418,12 @@
   .lb-tv.lb-admin .lb-title h2 {font-size:1.1em}
   .lb-tv.lb-admin .lb-ready {font-size:.85em}
 }
+/* An expression is one square of a transparent 4x3 sprite sheet. */
+.expression{position:absolute;display:block;inset:0;overflow:hidden;pointer-events:none}
+.expression img{position:absolute;max-width:none;width:400%;height:300%}
+:is(.ar-portrait,.tile .portrait):has(>.expression)>img{visibility:hidden}
+.tile .portrait .expression{transform:scale(1.41);transform-origin:50% 5%}
+@media(prefers-reduced-motion:no-preference){
+  .expression img{animation:expression-in .14s ease-out}
+  @keyframes expression-in{from{opacity:.78}}
+}

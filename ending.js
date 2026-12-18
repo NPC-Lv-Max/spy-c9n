@@ -22,6 +22,23 @@
     <path fill="#fff" stroke="none" d="M49 18L55 30L49 40L43 30Z"/>
   `,100,70);
   const pin = svg('<path stroke="currentColor" stroke-width="8" d="M50 94Q17 59 17 38A33 33 0 1 1 83 38Q83 59 50 94ZM63 38A13 13 0 1 1 37 38A13 13 0 1 1 63 38"/>');
+  const medals = {
+    stealth: svg(`
+      <path fill="#b8ffeb" d="M16 36 9 21l20 4 8-17 12 17 17-14 2 17 23-4-8 19"/>
+      <path fill="#3f3454" d="M5 33q24-7 45 4 24-12 45-4l-6 29q-12 30-39 8-28 22-39-8Z"/>
+      <path fill="#80ffda" d="M19 46 42 53Q22 70 19 46M81 46 58 53Q78 70 81 46"/>
+      <path stroke="#fff7d5" d="M80 74v17m-8-9h16"/> `),
+    suspect: svg(`
+      <path fill="#ff7d54" d="M57 62 68 51l25 25q4 11-11 16Z"/>
+      <circle cx="41" cy="40" r="33" fill="#ffc461"/><circle cx="41" cy="40" r="25" fill="#fff5ca"/>
+      <path stroke-width="7" d="M32 33c0-14 26-11 18 1-2 4-9 3-9 11m0 10v.5"/>
+      <path stroke="#fff7d5" d="M85 7v15m-7-7h14"/> `),
+    tomato: svg(`
+      <path fill="#ff6847" d="M50 26C-5 9-8 98 50 89c56 8 57-79 0-63Z"/>
+      <path fill="#6ce5a1" d="M49 23 40 8l12-2 3 16q11-11 23-6L65 28 80 39l-24-4-9 11-5-13-24 3 16-10-9-11q13-1 24 8Z"/>
+      <path d="m27 55 9 4-9 4m45-8-9 4 9 4M43 65q7 10 14 0"/>
+      <path stroke="#fff3c5" stroke-width="6" d="M17 53q0-6 6-10"/> `)
+  };
 
   function portrait(p) {
     const {x,y,d,w,src} = window.spyCast(p.avatar);
@@ -91,6 +108,52 @@
       </div>`;
   }
 
+  function awards(s, get) {
+    const names = winners => winners.map(id=>esc(get(id).name)).join(' • ');
+    const overall = `<div class="fin-awards">${s.awards.map(({title,winners})=>`
+      <div><b>${esc(title)}</b><span><strong>${names(winners)}</strong></span></div>
+    `).join('') || '<p>รอบนี้ยังไม่มีใครได้คะแนน</p>'}</div>`;
+    const round = (s.roundAwards || []).filter(a=>Object.hasOwn(medals,a.kind) && a.winners.length && (a.value>0 || a.kind==='stealth'));
+    if (!round.length) return overall;
+    return `<section class="fin-honors" aria-label="รางวัล">
+      <div class="fin-switch" role="group" aria-label="เลือกรางวัล">
+        <button type="button" data-award="round" aria-pressed="true">รางวัลรอบนี้</button>
+        <button type="button" data-award="total" aria-pressed="false">รางวัลสะสม</button>
+      </div>
+      <div class="fin-round-awards">${round.map(({kind,title,winners,value})=>`
+        <div class="fin-round-card" data-kind="${kind}">
+          ${medals[kind]}
+          <b>${esc(title)}</b>
+          <i>${esc(value)} ${kind==='tomato'?'ลูก':'โหวต'}</i>
+          <span><strong>${names(winners)}</strong></span>
+        </div>`).join('')}
+      </div>
+      <div class="fin-overall" hidden>${overall}</div>
+    </section>`;
+  }
+
+  function wireAwards(panel) {
+    const buttons = [...panel.querySelectorAll('[data-award]')];
+    const select = button => {
+      const round = button.dataset.award==='round';
+      panel.querySelector('.fin-round-awards').hidden = !round;
+      panel.querySelector('.fin-overall').hidden = round;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b===button));
+    };
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        panel.classList.add('fin-manual');
+        select(button);
+      });
+      // The TV progress bar is also the timer. No background timer survives a phase change.
+      button.addEventListener('animationend', event => {
+        if (event.animationName==='fin-rotate-awards' && !panel.classList.contains('fin-manual')) {
+          select(buttons.find(b=>b!==button));
+        }
+      });
+    }
+  }
+
   function honors(s, get, ranked) {
     const first = ranked.filter(p=>p.score===ranked[0].score);
     // A shared podium uses a single trophy when more than three players tie.
@@ -99,9 +162,7 @@
       <div class="fin-kicker">${s.finished ? 'FINAL SCORES' : 'ROUND '+String(s.round).padStart(2,'0')}</div>
       <h1>${s.finished?'สรุปผลการแข่งขัน':'คะแนนสะสม'}</h1>
       <div class="fin-scene" aria-hidden="true">${podium}${sparkles()}</div>
-      <div class="fin-awards">${s.awards.map(({title,winners},i)=>`
-        <div><b>${esc(title)}</b><span><strong>${winners.map(id=>esc(get(id).name)).join(' • ')}</strong></span></div>
-      `).join('') || '<p>รอบนี้ยังไม่มีใครได้คะแนน</p>'}</div>`;
+      ${awards(s,get)}`;
   }
 
   function sheet(s, list, scores) {
@@ -159,6 +220,8 @@
         ${!scores||s.finished ? confetti() : ''}
       </div>`;
     root.scrollTop=0;
+    const awardPanel = root.querySelector('.fin-honors');
+    if (awardPanel) wireAwards(awardPanel);
     root.querySelectorAll('[data-finale]').forEach(button =>
       button.addEventListener('click',event=>{event.stopPropagation();act(button.dataset.finale)}));
   };

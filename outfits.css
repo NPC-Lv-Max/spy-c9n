@@ -1,0 +1,61 @@
+/* Anchor both layers to the square seated sprite, regardless of screen size.
+   The cape sits behind the portrait. Its shoulder trim sits above the sleeves. */
+:where(.lb-step,.ar-portrait,.wardrobe-preview)[data-accessory]::before,
+:where(.lb-step,.ar-portrait,.wardrobe-preview)[data-accessory]::after {
+  position:absolute;
+  background:50% 50%/contain no-repeat;
+  pointer-events:none;
+}
+
+:where(.lb-step,.ar-portrait,.wardrobe-preview)[data-accessory="star"]::after {
+  content:"";
+  width:22%; aspect-ratio:100/108;
+  left:67%; top:61%;
+  transform:rotate(14deg);
+  background-image:url("assets/outfits/star.svg");
+}
+[data-accessory="star"]:has(> img[data-avatar="1"])::after {left:62%}
+/* While an expression overlays the base sprite, :only-child stops matching.
+   In the answering pose, use the opposite sleeve to clear the raised palm. */
+[data-accessory="star"]:has(> img[data-pose="answer"]:only-child)::after {
+  left:10%; top:56%; transform:rotate(-14deg);
+}
+[data-accessory="star"]:has(> img[data-avatar="1"][data-pose="answer"]:only-child)::after {left:18%}
+
+:where(.lb-step,.ar-portrait,.wardrobe-preview)[data-accessory="champ"]::before {
+  content:"";
+  inset:47% 0 0;
+  background:url("assets/outfits/champ.svg") 50% 0/100% 126% no-repeat;
+}
+:where(.lb-step,.ar-portrait,.wardrobe-preview)[data-accessory="champ"]::after {
+  content:"";
+  inset:60% 0 0;
+  background:url("assets/outfits/epaulettes.svg") 50% 0/100% 100% no-repeat;
+}
+[data-accessory="champ"]:has(> img[data-avatar="1"])::before,
+[data-accessory="champ"]:has(> img[data-avatar="1"])::after {transform:scaleX(.87)}
+/* Tuck the trim behind outstretched arms. */
+[data-accessory="champ"]:has(> img[data-pose="answer"]:only-child)::after {clip-path:inset(0 50% 0 0); top:55%; bottom:5%}
+[data-accessory="champ"]:has(> img[data-pose="ask"]:only-child:is([data-avatar="4"],[data-avatar="12"]))::after {clip-path:inset(0 0 0 50%)}
+
+:where(.lb-step,.ar-portrait,.wardrobe-preview)[data-accessory="detective"]::after {
+  content:"";
+  width:62%; aspect-ratio:2;
+  top:0; left:19%;
+  transform:rotate(-7deg) scaleY(.94);
+  background-image:url("assets/outfits/detective.svg");
+}
+/* Match hairlines and head tilt in the atlas. Answering characters lean back. */
+[data-accessory="detective"]:has(> img[data-avatar="1"])::after {left:22%;top:3%}
+[data-accessory="detective"]:has(> img[data-avatar="6"])::after {left:16%;top:2%}
+[data-accessory="detective"]:has(> img[data-avatar="10"])::after {left:14%}
+[data-accessory="detective"]:has(> img[data-avatar="11"])::after {left:13%}
+[data-accessory="detective"]:has(> img[data-pose="answer"]:only-child)::after {
+  width:54%; top:0; left:22%; transform-origin:center top; transform:rotate(-4deg) scaleY(.84);
+}
+[data-accessory="detective"]:has(> img[data-pose="answer"]:only-child:is([data-avatar="1"],[data-avatar="2"],[data-avatar="9"]))::after {
+  left:26%; top:2%;
+}
+[data-accessory="detective"]:has(> img[data-pose="answer"]:only-child:is([data-avatar="4"],[data-avatar="11"],[data-avatar="12"]))::after {
+  left:15%;
+}

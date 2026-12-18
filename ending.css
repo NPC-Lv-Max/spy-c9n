@@ -313,3 +313,82 @@
 @media(prefers-reduced-motion:reduce){
   .fin-scope,.fin-sparkles,.fin-first::after,.fin-rise span::before{display:none}
 }
+
+/* Individual round highlights share the podium with cumulative awards. */
+.fin-honors {
+  width:100%; min-width:0; margin-top:.8em; text-align:left;
+  --tint:#ffcb62;
+}
+.fin-switch {
+  display:grid; grid-template-columns:1fr 1fr; gap:.25em; padding:.22em;
+  border:1px solid #b89fc660; border-radius:.87em; background:#171225f2;
+}
+.fin-switch button {
+  position:relative; overflow:hidden; isolation:isolate;
+  color:#efe7fa; min-height:44px; border-radius:.65em; font-size:1em; font-weight:600;
+  transition:background-color .17s,color .17s;
+}
+.fin-switch button[aria-pressed=true] {
+  color:#241527; background:var(--gold); box-shadow:inset 0 .13em #ffecaf;
+}
+.fin-switch button:focus-visible { outline-offset:-.2em; outline-color:#f77453 }
+.fin-round-awards { margin-top:.5em; display:grid; gap:.36em; }
+.fin-round-card {
+  display:grid; grid-template-columns:2.9em minmax(0,1fr) auto;
+  gap:.08em .6em; align-items:center; padding:.45em .6em;
+  background:linear-gradient(110deg,#544046,#211933 60%);
+  border:1px solid #ffd17e66; border-radius:.9em;
+  animation:fin-lift .25s ease-out backwards;
+}
+.fin-round-card[data-kind=stealth] {
+  --tint:#86fadb; border-color:#7ff7d957;
+  background:linear-gradient(110deg,#294c4a,#211933 60%);
+}
+.fin-round-card[data-kind=tomato] {
+  --tint:#ff9a85; border-color:#ff997759;
+  background:linear-gradient(110deg,#602e41,#211933 60%);
+}
+.fin-round-card:nth-child(2){ animation-delay:.075s }
+.fin-round-card:nth-child(3){ animation-delay:.15s }
+.fin-round-card svg {
+  grid-row:1 / 3; width:100%; filter:drop-shadow(0 .11em .04em #0d0b1b88);
+  animation:fin-medal .55s .08s backwards;
+}
+.fin-round-card b { font-size:.93em; font-weight:600; color:var(--tint); text-wrap:balance }
+.fin-round-card i {
+  font-style:normal; font-weight:600; font-size:.87em; white-space:nowrap;
+  border-radius:.55em; color:var(--tint); background:#110e20b3; padding:.18em .55em;
+}
+.fin-round-card span { grid-column:2 / -1; min-width:0 }
+.fin-round-card strong { display:block; font-size:1.06em; font-weight:600 }
+.fin-honors .fin-awards>div { animation-delay:0s }
+.fin-honors .fin-awards b { white-space:normal; flex-shrink:0; max-width:62% }
+.fin-tv .fin-honors { flex:none; height:19.5em }
+.fin-tv .fin-honors:not(:has(.fin-round-card:nth-child(3),.fin-awards>div:nth-child(4))) { height:15em }
+.fin-tv .fin-honors .fin-switch button { min-height:2.15em; font-size:1.25em }
+.fin-tv .fin-honors .fin-awards>div { font-size:1.18em; padding-block:.37em }
+.fin-tv .fin-round-card { font-size:1.3em; padding-block:.32em }
+.fin-tv .fin-round-card span { overflow:auto; scrollbar-width:none; container-type:inline-size }
+.fin-tv .fin-round-card strong { width:max-content; white-space:nowrap }
+.fin-tv .fin-overall,.fin-tv .fin-round-awards { max-height:calc(100% - 3.9em); overflow:auto; scrollbar-width:thin }
+.fin-tv .fin-overall .fin-awards span { overflow:auto; scrollbar-width:none }
+@media(max-height:740px) and (orientation:portrait) {
+  .fin-phone.fin-scores:has(.fin-honors) .fin-scene { height:9em; margin-top:2.1em }
+  .fin-phone .fin-round-card { padding-block:.32em }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .fin-tv .fin-honors:not(.fin-manual) [aria-pressed=true]::after {
+    content:""; position:absolute; bottom:0; height:.18em; width:100%; left:0;
+    transform-origin:left; background:#e76a3f; animation:fin-rotate-awards 12s linear;
+  }
+  .fin-tv .fin-honors:focus-within [aria-pressed=true]::after { animation-play-state:paused }
+  .fin-tv .fin-round-card strong { animation:fin-scroll 9s linear infinite alternate }
+}
+@media(prefers-reduced-motion:reduce) {
+  .fin-tv .fin-round-card strong { width:auto; white-space:normal; font-size:.92em }
+}
+@keyframes fin-medal {
+  from { opacity:0; transform:rotate(-16deg) scale(.65) }
+  68% { transform:rotate(6deg) scale(1.05) }
+}
+@keyframes fin-rotate-awards { from { transform:scaleX(0) } to { transform:scaleX(1) } }

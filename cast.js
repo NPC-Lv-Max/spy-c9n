@@ -19,7 +19,7 @@
   };
 })();
 
-// Three matching 4 × 3 atlases. Keep the cell fixed when changing gestures.
+// Matching 4 × 3 atlases. Keep the cell fixed when changing gestures.
 window.seatedPose = (img, avatar, role = '') => {
   const pose = role || 'listen';
   if (img.dataset.avatar !== String(avatar)) {
@@ -32,3 +32,40 @@ window.seatedPose = (img, avatar, role = '') => {
     img.src = 'assets/poses/' + pose + '.png';
   }
 };
+
+// Keep the live role underneath a short reaction. Even if the turn changes
+// during the animation, removing the overlay reveals the current role.
+(() => {
+  const poses = {'😂':'laugh','❤️':'laugh','🍅':'angry','💨':'angry','👀':'sweat','🤨':'sweat','🚨':'shock','🐛':'shock'};
+  const active = new Map();
+  function clear(frame) {
+    const item = active.get(frame);
+    if(!item) return;
+    clearTimeout(item.timer);
+    item.layer.remove();
+    active.delete(frame);
+  }
+  window.clearExpressions = () => {
+    for (const frame of active.keys()) clear(frame);
+  };
+  window.showExpression = (frame, avatar, emoji) => {
+    if (!Object.hasOwn(poses,emoji)) return;
+    clear(frame);
+    const layer=document.createElement('span');
+    layer.className='expression';
+    layer.setAttribute('aria-hidden','true');
+    const img=new Image();
+    img.alt='';
+    layer.append(img);
+    const item={layer,timer:setTimeout(()=>clear(frame),3400)};
+    active.set(frame,item);
+    const delay=emoji==='🍅' && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 520 : 0;
+    window.seatedPose(img,avatar,poses[emoji]);
+    Promise.all([img.decode(),new Promise(resolve=>setTimeout(resolve,delay))]).then(()=>{
+      if(!frame.isConnected || active.get(frame)!==item)return;
+      frame.append(layer);
+      clearTimeout(item.timer);
+      item.timer=setTimeout(()=>clear(frame),1600);
+    }).catch(()=>{if(active.get(frame)===item)clear(frame)});
+  };
+})();

@@ -118,7 +118,7 @@ input[name=code]{font:bold 28px Plex;letter-spacing:.12em;text-align:center;text
 .stickers{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 5px;margin:10px 0 18px}
 .stickers .btn{font-size:12px;display:grid;padding:6px 0;min-height:66px;gap:2px;align-content:center}
 .stickers b{font-size:30px;line-height:1.23}
-.burst{position:fixed;translate:-50% -50%;font-size:52px;z-index:17;pointer-events:none}
+.burst{position:absolute;left:50%;translate:-50% -50%;line-height:1;z-index:17;pointer-events:none}
 
 
 /* Private briefing */
@@ -324,3 +324,18 @@ input[name=code]{font:bold 28px Plex;letter-spacing:.12em;text-align:center;text
  .mobile .talk-box .tile .portrait{max-width:8.2dvh}
  .mobile .talk-box #requests .btn{min-height:42px;padding-block:.35em}
 }
+
+/* A native modal makes all game controls inert while the server holds the timer. */
+#intermission{margin:auto;padding:clamp(18px,5vmin,38px);max-height:94dvh;width:min(92%,26em);font-size:clamp(16px,2.5vmin,28px);border:2px solid #927598;border-radius:24px;box-shadow:0 0 0 5px var(--ink),0 26px 60px #0c061eb8;text-align:center;color:var(--cream);background:radial-gradient(ellipse at 50% 0,#49324b 5%,#1b172c 78%)}
+#intermission::backdrop{background:#0c071be8}
+#intermission[open]{animation:sheet-in .2s ease-out}
+.break-stage{color:var(--gold);margin-top:1em}
+#breakTitle{font-size:1.9em;line-height:1.3}
+.break-clock{display:flex;justify-content:center;align-items:center;gap:1em;margin:.9em auto;padding:.7em 1em;border-radius:14px;background:#140f21;box-shadow:inset 0 0 0 1px #c3aedd33}
+.break-clock strong{color:var(--mint);font-size:1.95em}
+.break-info{font-size:.94em;color:#e7d9ef}
+#intermission button{margin-top:1em}
+.break-emblem{background:linear-gradient(135deg,#ffd374,#ff7142);border:3px solid var(--ink);border-radius:28%;box-shadow:inset 0 3px #ffe4a6,0 4px #a64e38,0 6px var(--ink);width:3.5em;aspect-ratio:1;margin:auto;transform:rotate(-6deg);display:flex;align-items:center;justify-content:center;gap:.3em}
+.break-emblem::before,.break-emblem::after{content:"";background:#26182d;width:.51em;height:54%;border-radius:.12em}
+.on-break *,.on-break *::before,.on-break *::after{animation-play-state:paused!important}
+@media(max-height:460px){.break-emblem{display:none}.break-stage{margin-top:0}}

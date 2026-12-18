@@ -15,7 +15,7 @@ const assert = require('node:assert/strict');
     const { port } = await server.listen(0, '127.0.0.1');
     await p.goto('http://127.0.0.1:' + port + '/lobby.css');
     await p.setContent(
-      '<link rel="stylesheet" href="play.css"><link rel="stylesheet" href="lobby.css"><main style="height:calc(100vh - 60px)"></main><link rel="stylesheet" href="arena.css"><script src="arena.js"></script><script src="cast.js"></script><script src="lobby.js"></script>',
+      '<link rel="stylesheet" href="play.css"><link rel="stylesheet" href="lobby.css"><link rel="stylesheet" href="outfits.css"><main style="height:calc(100vh - 60px)"></main><link rel="stylesheet" href="arena.css"><script src="arena.js"></script><script src="cast.js"></script><script src="lobby.js"></script>',
     );
     for (const [width, height] of [
       [476, 1100],
@@ -117,6 +117,93 @@ const assert = require('node:assert/strict');
         }
       }
     }
+    // Exercise every sticker with the three accessories. Freeze page timers
+    // so screenshot speed cannot change the expression or turn being tested.
+    await p.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+    await p.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
+    await p.evaluate(async () => {
+      const players = [7, 2, 3, 4, 1, 8, 12, 11].map((avatar, i) => ({
+        id: String(i),
+        avatar,
+        name: 'เพื่อน ' + (i + 1),
+        online: true,
+        accessory: [
+          'detective',
+          'star',
+          '',
+          'champ',
+          '',
+          'detective',
+          'star',
+          '',
+        ][i],
+      }));
+      const root = document.querySelector('main');
+      const state = {
+        players,
+        asker: '5',
+        target: '6',
+        turnCount: 7,
+        respondents: ['1', '2', '3', '4', '5'],
+      };
+      arena(root, state);
+      await document.fonts.ready;
+      const faces = [...root.querySelectorAll('.ar-portrait')];
+      const emoji = ['🚨', '😂', '👀', '🍅', '💨', '🐛', '❤️', '🤨'];
+      faces.forEach((frame, i) =>
+        showExpression(frame, players[i].avatar, emoji[i]),
+      );
+    });
+    await p.clock.runFor(10);
+    await p.locator('.expression').nth(7).waitFor({ state: 'attached' });
+    const expressions = p.locator('.ar-portrait .expression img');
+    assert.deepEqual(
+      await expressions.evaluateAll((imgs) =>
+        imgs.map((img) => img.dataset.pose),
+      ),
+      ['shock', 'laugh', 'sweat', 'angry', 'angry', 'shock', 'laugh', 'sweat'],
+    );
+    assert.equal(await p.locator('.ar-sprite:visible').count(), 0);
+    await p
+      .locator('.ar-stage')
+      .screenshot({ path: 'test-results/reactions.png' });
+    // Change the turn and replace one expression twice within the same tick.
+    await p.evaluate(() => {
+      const root = document.querySelector('main');
+      const players = [...root.querySelectorAll('.ar-slot')].map((el, i) => ({
+        id: String(i),
+        avatar: Number(el.dataset.avatar),
+        online: true,
+        name: 'เพื่อน ' + (i + 1),
+        accessory: el.querySelector('.ar-portrait').dataset.accessory,
+      }));
+      arena(root, { players, asker: '6', target: '0' });
+      const frame = root.querySelector('.ar-portrait');
+      showExpression(frame, players[0].avatar, '😂');
+      showExpression(frame, players[0].avatar, '🍅');
+    });
+    await p.clock.runFor(10);
+    await p
+      .locator('.ar-slot[data-role=answer] .expression img[data-pose=angry]')
+      .waitFor({ state: 'attached' });
+    assert.equal(await expressions.count(), 8);
+    await p.clock.runFor(1700);
+    assert.equal(await expressions.count(), 0);
+    assert.equal(
+      await p
+        .locator(
+          '.ar-slot[data-avatar="7"] .ar-sprite[data-pose=answer]:visible',
+        )
+        .count(),
+      1,
+    );
+    assert.equal(
+      await p
+        .locator('.ar-slot[data-avatar="12"] .ar-sprite[data-pose=ask]:visible')
+        .count(),
+      1,
+    );
+    console.log('PASS all 8 reactions, interruption and role restoration');
   } finally {
     await browser.close();
     await server.close();

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 105" stroke="#2a1520" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <pattern id="plaid" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
+      <rect width="28" height="28" fill="#bd7645"/>
+      <path fill="#6e3227" opacity=".63" d="M0 0h12v28H0zM0 0h28v12H0z" stroke="none" fill-rule="nonzero"/>
+      <path d="M1 0v28M0 1h28" stroke="#442333" stroke-width="3"/>
+      <path d="M18 0v28M0 18h28" stroke="#f7c17b" stroke-width="2"/>
+    </pattern>
+    <linearGradient id="shade" x1=".1" y1="0" x2=".6" y2="1">
+      <stop stop-color="#ffd995" stop-opacity=".6"/><stop offset=".5" stop-color="#ff962a" stop-opacity="0"/><stop offset="1" stop-color="#2d1128" stop-opacity=".55"/>
+    </linearGradient>
+    <linearGradient id="brim" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#be7446"/><stop offset=".65" stop-color="#653529"/><stop offset="1" stop-color="#3a1c26"/></linearGradient>
+    <path id="hat" d="M22 77Q23 28 94 20q75-8 94 56-90-21-166 1Z"/>
+  </defs>
+  <path fill="#62352f" d="M92 23C69 17 68 5 78 5c12 0 22 14 26 15 9-6 28-21 32-12 5 14-24 17-28 17z"/>
+  <path fill="#dfa865" d="M89 17q11-9 21-1l-2 10-17-1z"/>
+  <use href="#hat" fill="url(#plaid)"/><use href="#hat" fill="url(#shade)"/>
+  <path fill="none" stroke="#42242d" stroke-width="3" d="M95 22Q65 38 64 67M107 21q30 8 34 43"/>
+  <path fill="none" stroke="#ffe4a6" stroke-width="3" d="M45 45q14-13 37-18m27-3 11 3"/>
+  <path fill="#754534" d="M52 39C21 43 7 70 4 83q12 7 31 0Zm101-2q47 7 53 47-7 6-26 0Z"/>
+  <path fill="#df9b59" d="M20 73q78-26 169-1l2 14q-94-20-173 2z"/>
+  <path fill="url(#brim)" d="M18 79Q97 56 190 78q18 4 6 10-17 7-35 7c-48 1-74-5-128 0-29 1-32-10-15-16Z"/>
+  <path fill="none" stroke="#fcb568" stroke-width="2.5" d="M23 82q68-19 144-6"/>
+  <g transform="translate(158 56) rotate(10)">
+    <path d="m7 9 14 12" stroke-width="10"/><path d="m7 9 14 12" stroke="#ffbe50" stroke-width="4.4"/>
+    <circle r="14" fill="#ffcb57"/><circle r="8.5" fill="#7fe5df" stroke-width="2.8"/>
+    <path d="M-4 0q1-4 4-4" fill="none" stroke="#fffaea" stroke-width="3"/>
+  </g>
+</svg>
