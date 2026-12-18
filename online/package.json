@@ -1,14 +1,16 @@
 {
   "name": "spy-c9n-online",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "private": true,
   "scripts": {
-    "build": "node build.cjs"
+    "build": "node build.cjs",
+    "build:cf": "node build-cloudflare.cjs"
   },
   "dependencies": {
     "qrcode": "1.5.4"
   },
   "devDependencies": {
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "wrangler": "4.176.0"
   }
 }

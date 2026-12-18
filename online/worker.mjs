@@ -16,7 +16,7 @@ function serve(body,mime,cache='no-store',status=200) {
 }
 const json = (data,status) => serve(JSON.stringify(data),'application/json',undefined,status);
 const rejected = (status,error) => json({ok:false,error},status);
-async function api(request,db,url) {
+export async function api(request,db,url,notify) {
   const origin=request.headers.get('origin');
   if(request.method!=='POST'||(origin && origin!==url.origin) ||
      !/^application\/json(?:;|$)/i.test(request.headers.get('content-type')||''))
@@ -30,7 +30,7 @@ async function api(request,db,url) {
   }catch{return rejected(400,'ข้อมูลไม่ถูกต้อง')}
   const ip=request.headers.get('CF-Connecting-IP')||'guest';
   try{
-    return json(await handle(input,db,ip));
+    return json(await handle(input,db,ip,notify));
   }catch(e){
     console.error('Room request failed',e.name,e.message?.startsWith('D1_ERROR')?'database':'server');
     return rejected(503,'ติดต่อห้องไม่ได้ กำลังลองใหม่');
@@ -41,7 +41,7 @@ export default {
    const url=new URL(request.url), path=url.pathname;
    if(path==='/api')return api(request,env.DB,url);
    if(!['GET','HEAD'].includes(request.method))return rejected(405,'Method not allowed');
-   if(path==='/health')return json({ok:true,version:'0.6.1'});
+   if(path==='/health')return json({ok:true,version:'0.6.2'});
    const file=path==='/'?'play.html':path.slice(1);
    const mime=types[file.split('.').pop()];
    if(Object.hasOwn(files,file))return serve(files[file],mime,'no-cache');

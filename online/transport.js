@@ -43,7 +43,51 @@ window.io = function () {
     old?.abort();
   }
 
+  // Refresh on a room change or deadline, with periodic presence checks.
+  // An unavailable WebSocket always falls back to the original HTTP loop.
+  let channel, reconnect, urgent = false, retrySocket = 2000;
+  function stopUpdates() {
+    clearTimeout(reconnect);
+    const ws = channel;
+    channel = null;
+    urgent = false;
+    retrySocket = 2000;
+    ws?.close();
+  }
+  function updates() {
+    if (!window.spyPush || !seat || channel || !window.WebSocket) return;
+    const url = new URL('/updates/' + seat.code, location.href);
+    url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    let ws;
+    try { ws = new WebSocket(url); } catch { return; }
+    channel = ws;
+    const refreshNow = () => { urgent = true; schedule(0); };
+    ws.onopen = () => {
+      if (channel !== ws) return;
+      retrySocket = 2000;
+      refreshNow(); // cover changes between entry and the upgrade
+    };
+    ws.onmessage = event => {
+      if (channel === ws && Number(event.data) > (seat.rev || 0)) refreshNow();
+    };
+    ws.onclose = () => {
+      if (channel !== ws) return;
+      channel = null;
+      reconnect = setTimeout(updates, retrySocket);
+      retrySocket = Math.min(60000, retrySocket * 2);
+      schedule(300);
+    };
+  }
+  function interval() {
+    if (urgent) return 0;
+    if (document.hidden) return 4500;
+    if (seat.counting) return 300;
+    if (channel?.readyState !== 1) return 900;
+    return Math.max(150, Math.min(8000, seat.due - Date.now() + 60));
+  }
+
   function disconnect() {
+    stopUpdates();
     cancelPoll();
     seat = null;
     generation++;
@@ -74,6 +118,7 @@ window.io = function () {
 
   function update(reply) {
     if (reply.removed) {
+      stopUpdates();
       seat = null;
       generation++;
       emit('removed', reply.error || 'ห้องนี้ปิดแล้ว');
@@ -82,6 +127,8 @@ window.io = function () {
     if (!seat) return;
     if (reply.rev != null) seat.rev = reply.rev;
     if (reply.state) {
+      const { deadline, paused, now } = reply.state;
+      seat.due = deadline && !paused ? Date.now() + deadline - now : Infinity;
       seat.counting = reply.state.phase === 'count' && !reply.state.paused;
       emit('state', reply.state);
     }
@@ -90,10 +137,11 @@ window.io = function () {
   function schedule(delay) {
     if (!connected || !seat || pending || pollController) return;
     clearTimeout(timer);
-    timer = setTimeout(poll, delay ?? (document.hidden ? 4500 : seat.counting ? 300 : 900));
+    timer = setTimeout(poll, delay ?? interval());
   }
 
   async function poll() {
+    urgent = false;
     const controller = pollController = new AbortController();
     const start = performance.now();
     try {
@@ -106,8 +154,7 @@ window.io = function () {
     } finally {
       if (controller === pollController) {
         pollController = null;
-        const interval = document.hidden ? 4500 : seat?.counting ? 300 : 900;
-        schedule(Math.max(100, interval - (performance.now() - start)));
+        if (seat) schedule(Math.max(60, interval() - (performance.now() - start)));
       }
     }
   }
@@ -132,9 +179,11 @@ window.io = function () {
       if (reply.ok && entering.has(type)) {
         const spectator = type === 'tv' && !reply.state?.tvHost;
         reply.token = spectator ? null : reply.token ?? data.token;
-        seat = {code:reply.code, token:reply.token};
+        seat = {code:reply.code, token:reply.token, due:Infinity};
+        updates();
         generation++;
       } else if (reply.ok && type === 'leave') {
+        stopUpdates();
         seat = null;
         generation++;
       }

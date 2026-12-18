@@ -83,7 +83,7 @@ async function create(db,tv,data,check,now){
 
 // A request can land on any Worker. Only a matching serial may commit a
 // snapshot. On conflict, re-check authorization and replay on fresh data.
-async function handle(input,db,ip) {
+async function handle(input,db,ip,notify) {
   const {type,data={}}=input||{};
   if(!data || typeof data!=='object'||Array.isArray(data))return fail('ข้อมูลไม่ถูกต้อง');
   const now=Date.now();
@@ -158,6 +158,7 @@ async function handle(input,db,ip) {
           .bind(JSON.stringify(s),now+TTL,code,row.serial):
         db.prepare('DELETE FROM games WHERE code=? AND serial=?').bind(code,row.serial);
       if(!(await write.run()).meta.changes)continue;
+      if(changed)notify?.(code,s.rev);
     }
     if(type==='leave')return {ok:true};
     if(!room.host)return gone();

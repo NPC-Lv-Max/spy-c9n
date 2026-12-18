@@ -24,3 +24,4 @@ esbuild.buildSync({
   define:{PUBLIC_FILES:JSON.stringify(files)},
 });
 console.log('Worker built with',Object.keys(files).length,'UI files');
+module.exports = {html, files, root};
