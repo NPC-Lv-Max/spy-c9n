@@ -8,14 +8,22 @@
   background:#141224; text-align:center; color:var(--paper);
   font:600 2cqw/1.35 Kanit,sans-serif; user-select:none;
 }
-.ar-stage::before,.ar-table {
-  content:""; position:absolute; left:-8%; top:-16%; width:116%; height:111%;
-  background:linear-gradient(#30143e1c,#0707242b 68%,#191228 100%),url(assets/scenes/office.png) center/100% 100%;
+.ar-stage::before {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(#30143e1c,#07072455),url(assets/scenes/office.png) center 13%/100% 193%;
 }
 .ar-back,.ar-front {position:absolute;inset:0;isolation:isolate}
-.ar-back {clip-path:inset(0 0 37% 0)}
-.ar-table {
-  clip-path:polygon(8.5% 73%,10% 69.5%,14% 67%,23% 65%,33% 63.6%,48% 63%,66% 63.5%,77% 65%,86% 67%,90% 69.5%,91.5% 73%,91% 100%,9% 100%);
+.ar-table,.ar-front::after {
+  content:""; position:absolute; inset:50% -4% 0;
+  background:radial-gradient(ellipse at top,#9b4751aa,transparent 62%),linear-gradient(#452338,#281727 80%);
+  border-top:.46cqh solid #ffab65;
+  box-shadow:inset 0 .7cqh #683044,inset 0 1cqh #cf6c47,0 -1cqh 3cqh #130a20a8;
+}
+.ar-front::after {top:93%;background:linear-gradient(#823e3d,#2d192c);z-index:2}
+.ar-slot::before {
+  content:"";position:absolute; bottom:0;left:-.43em;width:.86em;height:.7em;
+  background:linear-gradient(140deg,#62324b,#241b32);
+  border-radius:.15em .15em 0 0;box-shadow:inset 0 .016em #ffae69,inset 0 0 0 .044em #773849,0 0 0 .012em #190e1f;
 }
 .ar-call {
   position:absolute; display:flex; align-items:center; justify-content:center; gap:1cqw;
@@ -38,13 +46,15 @@
 .ar-stage [data-role=answer] {--glow:var(--reply)}
 .ar-slot {filter:brightness(.76) saturate(.82);transition:filter .3s,transform .3s}
 .ar-slot:not([data-role=""]) {
-  z-index:1;transform:translateY(-.018em) scale(1.06);
+  z-index:1;transform:scale(1.035);filter:none;
+}
+.ar-slot:not([data-role=""]) .ar-actor {
   filter:drop-shadow(0 .006em .018em var(--glow)) drop-shadow(0 -.025em .075em var(--glow));
 }
 .ar-slot.ar-away {filter:grayscale(1) brightness(.64)}
 .ar-portrait {
-  position:absolute; display:block; height:auto; max-width:none;
-  animation:ar-idle 4s var(--beat) infinite ease-in-out;
+  position:absolute; width:1em;height:1em;left:-.5em;bottom:-.025em;overflow:hidden;
+  transform-origin:bottom;animation:ar-idle 4s var(--beat) infinite ease-in-out;
 }
 .ar-tag {
   position:absolute; transform:translate(-50%,-50%);
@@ -97,10 +107,8 @@
 .ar-fx[data-avatar="9"] .ar-prop svg {animation:ar-quiet .8s alternate infinite}
 .ar-fx[data-avatar="10"] .ar-prop svg {animation:ar-pulse .36s alternate infinite}
 .ar-fx[data-avatar="11"] .ar-prop svg {animation:ar-ring .23s infinite}
-.ar-slot[data-avatar="5"]:not([data-role=""]) .ar-actor {animation:ar-bow 6s infinite}
-.ar-slot[data-avatar="11"][data-role=""] .ar-actor {animation:ar-leave 25s var(--beat) infinite}
 
-@keyframes ar-idle {50% {transform:translateY(-.022em)}}
+@keyframes ar-idle {50% {transform:scaleY(1.012)}}
 @keyframes ar-cue {
   0%,11%,100% {opacity:0;transform:translateY(16%) scale(.4)}
   1%,9% {opacity:1;transform:none}
@@ -120,12 +128,7 @@
 @keyframes ar-quiet {to {transform:translateY(-15%)}}
 @keyframes ar-pulse {to {transform:scale(1.19)}}
 @keyframes ar-ring {25% {transform:rotate(-11deg)} 75% {transform:rotate(8deg)}}
-@keyframes ar-bow {5%,15% {transform:translateY(.033em) rotate(2deg)} 10%,20% {transform:none}}
 @keyframes ar-siren {to {transform:rotate(-14deg);filter:drop-shadow(0 0 .11em red) brightness(1.45)}}
-@keyframes ar-leave {
-  0%,4%,11%,100% {transform:none;opacity:1}
-  6%,8% {transform:translate(.36em,.14em);opacity:.12}
-}
 @media (prefers-reduced-motion: reduce) {
   .ar-stage * {animation:none!important; transition:none!important}
 }

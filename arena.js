@@ -1,4 +1,4 @@
-// The TV only receives public talk state. Portrait anchors match assets/cast/atlas.json.
+// The TV only receives public talk state. Seat anchors follow the two desk edges.
 (() => {
   const svg = drawing => `<svg viewBox="0 0 64 64" fill="#fff4df" stroke="#191323"
     stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${drawing}</svg>`;
@@ -76,32 +76,32 @@
       const count = near ? players.length - n : n;
       const fraction = (near ? index - n : index)/(count - 1);
       const spread = Math.min(near ? 77 : 76, (count-1)*(near ? 37 : 25));
-      const x = 50 + (fraction - .5)*spread;
-      const curve = (2*fraction-1)**2;
-      const y = near ? 76-3*curve : 28+4*curve;
+      const x = 50 + (fraction - .5)*Math.min(spread,100-94/count);
+
+      const edge = near ? 94 : 51;
       const slot = element(near ? front : back, 'div', 'ar-slot');
       const tag = element(set, 'div', 'ar-tag');
       const fx = element(set, 'div', 'ar-fx');
-      const width = near ? 13.7 : 12.3;
+      const width = Math.min(near ? 22 : 20, 94/count);
       for(const node of [slot,tag,fx]) {
         node.style.left = x+'%';
-        node.style.top = y+'%';
-        node.style.setProperty('--diam',`min(${width}cqw,${width*2.12}cqh)`);
+
+        node.style.setProperty('--diam',`min(${width}cqw,39cqh)`);
         node.style.setProperty('--beat',(-index*2.3)+'s');
         node.style.setProperty('--side',x>76 ? -1 : 1);
       }
-      tag.style.top = (near ? 92.7 : 52+3*curve)+'%';
+
+      slot.style.top = tag.style.top = edge+'%';
+      fx.style.top = 'calc('+edge+'% - .59em)';
       tag.style.maxWidth = Math.min(2*Math.min(x,100-x)-1.4,spread/(count-1)-1,26)+'cqw';
-      const {x:cx,y:cy,d,w,src} = window.spyCast(avatar);
       const actor = element(slot, 'div', 'ar-actor');
-      const portrait = element(actor, 'img', 'ar-portrait');
-      portrait.src = src;
+      const frame = element(actor,'div','ar-portrait');
+      const portrait = element(frame, 'img', 'ar-sprite');
       portrait.alt = '';
-      portrait.style.cssText = `width:${w/d}em;left:-${cx/d}em;top:-${cy/d}em`;
       const token = element(fx, 'div', 'ar-prop');
       token.innerHTML = svg(props[avatar-1]);
       fx.dataset.avatar = slot.dataset.avatar = avatar;
-      seats.set(id,{slot,actor,tag,fx,x,y});
+      seats.set(id,{slot,actor,portrait,tag,fx,x});
     });
     return {set, key, seats, asker, verb, target, seen:new Set()};
   }
@@ -111,7 +111,7 @@
     const {from,target,emoji} = event;
     const src = stage.seats.get(from), dest = stage.seats.get(target);
     if(!src || !dest || !Object.hasOwn(stickers,emoji)) return;
-    const {actor,fx,x,y} = dest;
+    const {actor,fx,x} = dest;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const layer = element(fx,'div','ar-reaction');
     layer.innerHTML = svg(stickers[emoji]);
@@ -126,11 +126,14 @@
     const move = (frames,duration,delay=0) => actor.animate(frames,{duration,delay,easing:'ease-out'});
     const pop = 'translate(-50%,-50%)';
     if(emoji==='🍅') {
+      const height = stage.set.getBoundingClientRect().height;
+      const y = 100 * dest.fx.offsetTop / height;
+      const start = 100 * src.fx.offsetTop / height;
       const ball = element(stage.set,'div','ar-tomato');
       ball.innerHTML = svg(tomato);
       const flight = ball.animate([
-        {left:src.x+'%',top:src.y+'%',transform:'scale(.45)'},
-        {left:(src.x+x)/2+'%',top:Math.min(y,src.y)-17+'%',transform:'rotate(180deg) scale(1.15)'},
+        {left:src.x+'%',top:start+'%',transform:'scale(.45)'},
+        {left:(src.x+x)/2+'%',top:Math.min(y,start)-17+'%',transform:'rotate(180deg) scale(1.15)'},
         {left:x+'%',top:y+'%',transform:'rotate(360deg) scale(.85)'}
       ],{duration:520,easing:'linear',fill:'both'});
       flight.onfinish = () => ball.remove();
@@ -185,6 +188,7 @@
     for(const p of state.players) {
       const seat = stage.seats.get(p.id);
       const role = p.id===state.asker ? 'ask' : p.id===state.target ? 'answer' : '';
+      window.seatedPose(seat.portrait,p.avatar,role);
       for(const el of [seat.slot,seat.tag,seat.fx]) {
         if(el.dataset.role!==role) el.dataset.role = role;
       }

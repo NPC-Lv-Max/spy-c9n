@@ -368,7 +368,9 @@ async function run() {
   await poll(() => state().players.every((p) => p.ready), 'waiting readiness');
   for (const p of [host, tv]) {
     await settled(p, '.lb-host[data-status="check"] .lb-sign');
-    const intern = p.locator('.lb-step img[src$="07-seated.png"]');
+    const intern = p.locator(
+      '.lb-step img[data-avatar="7"][data-pose="listen"]',
+    );
     assert.equal(await intern.count(), 1);
     assert.equal(await p.locator('.lb-step img[src$="/07.png"]').count(), 0);
   }
@@ -411,7 +413,7 @@ async function run() {
   assert.equal(await tv.locator('.ar-slot').count(), 11);
   assert.equal(
     await tv
-      .locator('.ar-slot[data-avatar="7"] img[src$="07-seated.png"]')
+      .locator('.ar-slot[data-avatar="7"] img[data-avatar="7"][data-pose]')
       .count(),
     1,
   );

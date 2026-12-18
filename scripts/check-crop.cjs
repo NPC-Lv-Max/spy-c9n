@@ -29,7 +29,8 @@ const assert = require('node:assert/strict');
         const result = await p.evaluate(async (n) => {
           const players = Array.from({ length: n }, (_, i) => ({
             id: String(i),
-            avatar: [7, 2, 1, 3, 4, 5, 6, 8, 9, 10, 11][i],
+            avatar:
+              n === 10 && i === 9 ? 12 : [7, 2, 1, 3, 4, 5, 6, 8, 9, 10, 11][i],
             name: 'Test',
             online: true,
           }));
@@ -44,7 +45,7 @@ const assert = require('node:assert/strict');
             [...document.querySelectorAll('.lb-seat')].map(async (s) => {
               const img = s.querySelector('.lb-step img');
               await img.decode();
-              const r = img.getBoundingClientRect(),
+              const r = img.parentElement.getBoundingClientRect(),
                 edge = s.querySelector('.lb-desk').getBoundingClientRect().top;
               return (edge - r.top) / r.height;
             }),
@@ -55,20 +56,23 @@ const assert = require('node:assert/strict');
             .locator('.lb-crew')
             .screenshot({ path: 'test-results/crop-' + width + '.png' });
         assert(
-          result.length === n && result.every((v) => v > 0.24 && v < 0.68),
+          result.length === n && result.every((v) => v > 0.87 && v <= 1.01),
           JSON.stringify({ width, n, result }),
         );
       }
       console.log(width, 'OK');
       if (width === 1440) {
-        for (const n of [4, 11]) {
+        for (const n of [4, 5, 6, 7, 8, 9, 10, 11]) {
           await p.evaluate((n) => {
             const root = document.querySelector('main');
             root.style.containerType = 'size';
             root.style.position = 'relative';
             const players = Array.from({ length: n }, (_, i) => ({
               id: String(i),
-              avatar: [7, 2, 1, 3, 4, 5, 6, 8, 9, 10, 11][i],
+              avatar:
+                n === 10 && i === 9
+                  ? 12
+                  : [7, 2, 1, 3, 4, 5, 6, 8, 9, 10, 11][i],
               name: 'P' + i,
               online: true,
             }));
@@ -85,6 +89,9 @@ const assert = require('node:assert/strict');
                 );
                 if (
                   active.length !== 1 ||
+                  active[0].querySelector('img').dataset.pose !== role ||
+                  root.querySelectorAll('img[data-pose=listen]').length !==
+                    n - 2 ||
                   Number(active[0].dataset.avatar) !== who.avatar ||
                   root.querySelector('.ar-beam')
                 )
@@ -97,6 +104,13 @@ const assert = require('node:assert/strict');
               target: String(n - 1),
             });
           }, n);
+          await p.evaluate(() =>
+            Promise.all(
+              [...document.querySelectorAll('.ar-sprite')].map((img) =>
+                img.decode(),
+              ),
+            ),
+          );
           await p
             .locator('.ar-stage')
             .screenshot({ path: 'test-results/light-' + n + '.png' });

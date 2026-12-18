@@ -122,9 +122,7 @@
       if (room.crew.children[i] !== node) room.crew.insertBefore(node, room.crew.children[i] || null);
       if (seat.avatar !== p.avatar) {
         seat.avatar = p.avatar;
-        const {x:cx,y:cy,d,w,src} = window.spyCast(p.avatar);
-        sprite.src = src;
-        sprite.style.cssText = `width:${w/d}em;left:${-cx/d}em;top:${-cy/d}em`;
+        window.seatedPose(sprite,p.avatar);
       }
       const self = state.me === p.id;
       const status = !p.online ? 'off' : p.ready ? 'check' : 'dots';

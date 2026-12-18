@@ -18,3 +18,17 @@
     return {src:'assets/cast/' + file,x,y,d,w,h,eyes,tilt};
   };
 })();
+
+// Three matching 4 × 3 atlases. Keep the cell fixed when changing gestures.
+window.seatedPose = (img, avatar, role = '') => {
+  const pose = role || 'listen';
+  if (img.dataset.avatar !== String(avatar)) {
+    img.dataset.avatar = avatar;
+    img.style.left = -100 * ((avatar - 1) % 4) + '%';
+    img.style.top = -100 * Math.floor((avatar - 1) / 4) + '%';
+  }
+  if (img.dataset.pose !== pose) {
+    img.dataset.pose = pose;
+    img.src = 'assets/poses/' + pose + '.png';
+  }
+};

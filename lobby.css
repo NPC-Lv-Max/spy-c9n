@@ -7,7 +7,7 @@
   width:100%;
   height:100%;
   color:var(--paper);
-  background:linear-gradient(180deg,#16112333,#130d2155 45%,#130e1dd9 100%),url(assets/scenes/office.png) center / cover;
+  background:linear-gradient(180deg,#16112333,#130d2155 45%,#130e1dd9 100%),url(assets/scenes/office.png) center top / auto 202%;
   container: lobby / size;
   text-align:center;
   isolation:isolate;
@@ -174,14 +174,15 @@
   overflow-x:visible;
 }
 .lb-step {
-  top:40%;
-  left:50%;
-  width:0;
-  height:0;
-  font-size:min(86cqw,61cqh);
-
+  inset:auto auto 0 50%;
+  width:min(99cqw,74cqh);
+  aspect-ratio:1;
+  transform:translateX(-50%);
+  overflow:hidden;
 }
-.lb-step img {position:absolute;max-width:none;display:block;pointer-events:none;filter:drop-shadow(0 .015em .02em #190d2e73)}
+.lb-step img,.ar-portrait img {
+  position:absolute;max-width:none;width:400%;height:300%;display:block;pointer-events:none;
+}
 .lb-index,.lb-sign {
   display:flex;
   align-items:center;
@@ -346,7 +347,7 @@
   .lb-crew:has(.lb-seat:nth-child(5)):not(:has(.lb-seat:nth-child(9))) .lb-seat {height:50%}
   .lb-crew.lb-single .lb-seat {height:78%;max-width:36%;width:calc(100% / var(--columns))}
   .lb-player .lb-cast {font-size:clamp(11px,min(16cqw,14cqh),19px)}
-  .lb-player .lb-step {top:41%;font-size:min(91cqw,58cqh)}
+  .lb-player .lb-step {width:min(99cqw,72cqh)}
   .lb-index {top:7%;left:1%;font-size:.82em}
   .lb-sign {top:3%;right:1%}
   .lb-player .lb-nametag {padding-inline:.14em;gap:.1em}

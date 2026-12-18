@@ -1,14 +1,14 @@
-# SPY.C9N · v0.4.2
+# SPY.C9N · v0.4.3
 
 เกมจับสายลับธีม Code Passion สำหรับ **4–11 คน** เล่นผ่านเบราว์เซอร์บนมือถือคนละเครื่องแล้วคุยกันต่อหน้า จะเพิ่มทีวีเป็นจอกลางก็ได้ ทีวีไม่ใช้ที่นั่งและไม่เปิดเผยการ์ดลับระหว่างเล่น
 
 [ซอร์สโค้ดบน GitHub](https://github.com/NPC-Lv-Max/spy-c9n) · [รายงานส่งต่อ](HANDOFF.md) · [ต้นแบบ](DESIGN-v0.1.md)
-[ห้องรอบนจอยาว](preview/v0.4.2/crop-476.png) · [ไฟผู้ถามและผู้ตอบแถวหน้า](preview/v0.4.2/light-4.png)
+[ห้องรอบนจอยาว](preview/v0.4.3/crop-476.png) · [ไฟผู้ถามและผู้ตอบแถวหน้า](preview/v0.4.3/light-4.png)
 
 
-![จอทีวีขณะผู้เล่นเลือกเพื่อนเพื่อถามคำถาม](preview/v0.4.1/owner-talk.png)
+![จอทีวีขณะผู้เล่นเลือกเพื่อนเพื่อถามคำถาม](preview/v0.4.3/owner-talk.png)
 
-[ดูห้องรอบนมือถือ](preview/v0.4.1/host-lobby.png) · [ห้องรอบนทีวี](preview/v0.4.1/owner-full.png) · [หน้าคะแนน](preview/v0.4.1/owner-scores.png)
+[ดูห้องรอบนมือถือ](preview/v0.4.3/host-lobby.png) · [ห้องรอบนทีวี](preview/v0.4.3/owner-full.png) · [หน้าคะแนน](preview/v0.4.1/owner-scores.png)
 
 [ตั้งค่าห้อง](preview/v0.4.1/settings.png) · [เพิ่มสถานที่เอง](preview/v0.4.1/settings-options.png)
 
