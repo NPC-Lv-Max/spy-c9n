@@ -211,3 +211,36 @@ test('all 40 locations and custom games offer ten different plain roles',()=>{
     assert.ok(roles.every(role=>role.trim() && !role.includes('เปิดไมค์ค้าง')))
   }
 })
+
+test('11 voters including both spies · 5–5–1 goes to a two-person runoff, 6–5 decides it', () => {
+  const room = roomWith(11)
+  start(room, {spies:2})
+  act(room, room.host, 'advance')
+  act(room, room.host, 'advance')
+  const [spy, ally] = room.game.spies
+  const staff = room.players.map(p => p.id).filter(id => id !== spy && id !== ally)
+  const [rival, third] = staff
+  function voteAll(time, runoff) {
+    act(room, spy, 'vote', {target:rival}, time)
+    act(room, rival, 'vote', {target:spy}, time)
+    for (const [i, voter] of staff.slice(1).entries()) {
+      act(room, voter, 'vote', {target:i < 4 ? spy : rival}, time)
+    }
+    act(room, ally, 'vote', {target:runoff ? spy : third}, time)
+    assert.equal(room.phase, 'count')
+    assert.equal(room.game.votes.length, 11)
+  }
+  voteAll(0, false)
+  const firstCount = room.deadline
+  tick(room, firstCount)
+  assert.equal(room.phase, 'tie')
+  assert.deepEqual(new Set(view(room, null).candidates), new Set([spy, rival]))
+  const runoffTime = firstCount + 30_000
+  tick(room, runoffTime)
+  assert.equal(room.phase, 'vote')
+  assert.throws(() => act(room, ally, 'vote', {target:third}, runoffTime))
+  voteAll(runoffTime, true)
+  tick(room, room.deadline)
+  assert.equal(room.phase, 'last')
+  assert.equal(view(room, null).caught, spy)
+})
