@@ -61,7 +61,6 @@
   function prepare(root, players, key) {
     root.replaceChildren();
     const set = element(root, 'div', 'ar-stage');
-    const rails = element(set, 'div', 'ar-lights');
     const back = element(set, 'div', 'ar-back');
     element(set, 'div', 'ar-table');
     const front = element(set, 'div', 'ar-front');
@@ -82,10 +81,9 @@
       const y = near ? 76-3*curve : 28+4*curve;
       const slot = element(near ? front : back, 'div', 'ar-slot');
       const tag = element(set, 'div', 'ar-tag');
-      const beam = element(rails, 'div', 'ar-beam');
       const fx = element(set, 'div', 'ar-fx');
       const width = near ? 13.7 : 12.3;
-      for(const node of [slot,tag,beam,fx]) {
+      for(const node of [slot,tag,fx]) {
         node.style.left = x+'%';
         node.style.top = y+'%';
         node.style.setProperty('--diam',`min(${width}cqw,${width*2.12}cqh)`);
@@ -103,7 +101,7 @@
       const token = element(fx, 'div', 'ar-prop');
       token.innerHTML = svg(props[avatar-1]);
       fx.dataset.avatar = slot.dataset.avatar = avatar;
-      seats.set(id,{slot,actor,tag,beam,fx,x,y});
+      seats.set(id,{slot,actor,tag,fx,x,y});
     });
     return {set, key, seats, asker, verb, target, seen:new Set()};
   }
@@ -187,7 +185,7 @@
     for(const p of state.players) {
       const seat = stage.seats.get(p.id);
       const role = p.id===state.asker ? 'ask' : p.id===state.target ? 'answer' : '';
-      for(const el of [seat.slot,seat.beam,seat.tag,seat.fx]) {
+      for(const el of [seat.slot,seat.tag,seat.fx]) {
         if(el.dataset.role!==role) el.dataset.role = role;
       }
       if (seat.tag.textContent !== p.name) {

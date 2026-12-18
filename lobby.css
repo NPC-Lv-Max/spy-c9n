@@ -121,6 +121,8 @@
 }
 .lb-all .lb-ready {background:var(--mint);border-color:var(--ink);color:var(--ink);box-shadow:0 .12em var(--ink)}
 .lb-crew {
+  container-type:inline-size;
+  align-content:center;
   display:flex;
   flex-wrap:wrap;
   align-items:center;
@@ -129,6 +131,8 @@
   overflow:hidden;
 }
 .lb-seat {
+  /* Limit portrait depth by seat width, even on exceptionally tall phones. */
+  max-height:calc(152cqw / var(--columns));
   container-type:size;
   height:50%;
   width:calc(100% / var(--columns));
@@ -136,7 +140,7 @@
   position:relative;
   flex:none;
 }
-.lb-single .lb-seat {height:88%;max-width:40%}
+.lb-single .lb-seat {height:88%;max-width:40%;max-height:min(54cqw, calc(152cqw / var(--columns)))}
 .lb-room .lb-cast {
   position:absolute;
   inset:0;
