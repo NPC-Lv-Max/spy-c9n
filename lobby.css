@@ -307,6 +307,11 @@
 @media(prefers-reduced-motion:no-preference){
   .lb-ticket{animation:ticket-in .26s ease-out}
   .lb-step{transition:filter .18s ease-out}
+  .lb-foot button,.lb-qr .lb-icon,.lb-ticket .lb-invite{transition:transform .12s ease-out}
+  .lb-foot button:active,.lb-ticket .lb-invite:active{transition-duration:.05s}
+  .lb-ready,.lb-sign,.lb-instruction{transition:background-color .15s ease-out,color .15s ease-out}
+  .lb-zoom[open]{animation:lb-zoom-in .15s ease-out}
+  @keyframes lb-zoom-in{from{opacity:.5;transform:scale(.97)}}
   @keyframes ticket-in{from{opacity:.3;translate:0 -10px}}
 }
 @keyframes lb-pop {

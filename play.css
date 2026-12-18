@@ -294,3 +294,33 @@ input[name=code]{font:bold 28px Plex;letter-spacing:.12em;text-align:center;text
  #settingsForm section{padding:10px}
  #settingsForm select{padding-inline:5px}
 }
+.badge:not(.done) .ic{display:none}
+.badge .portrait,.tile .portrait{transition:box-shadow .16s,filter .18s}
+.badge.done .ic,.tile i:not([hidden]){animation:status-in .18s ease-out}
+.tile{transition:opacity .14s,transform .12s,color .15s}
+@keyframes status-in{from{opacity:0;transform:scale(.7)}}
+@media(prefers-reduced-motion:no-preference){
+ #popup[open]{animation-duration:.15s}
+ .stage .deck{animation-duration:.4s}
+ .flip{animation-duration:.24s}
+ .stub{animation-delay:.04s}
+}
+/* Fit eleven choices, the vote count and the notebook above the fold. */
+.mobile .ballots .tiles:has(.tile:nth-child(10)){column-gap:4%}
+.mobile .ballots .tiles:has(.tile:nth-child(10)) .tile{width:22%}
+@media(max-height:735px) and (orientation:portrait){
+ .mobile .ballots,.mobile .talk-box{gap:9px;padding-block:10px max(16px,env(safe-area-inset-bottom))}
+ .mobile .ballots .tile,.mobile .talk-box .tile{gap:4px}
+ .mobile .ballots .tile .portrait,.mobile .talk-box .tile .portrait{max-width:8.7dvh}
+ .mobile .ballots .vote-copy{font-size:16px}
+ .mobile .talk-box .commands{gap:11px}
+}
+@media(max-height:675px) and (orientation:portrait){
+ .mobile .talk-box{gap:7px}
+ .mobile .talk-box #turn{gap:3px;margin-top:4px}
+ .mobile .talk-box #turn h1{font-size:19px}
+ .mobile .talk-box .peek img{width:43px}
+ .mobile .talk-box .tiles{row-gap:8px;padding-block:4px}
+ .mobile .talk-box .tile .portrait{max-width:8.2dvh}
+ .mobile .talk-box #requests .btn{min-height:42px;padding-block:.35em}
+}

@@ -2,7 +2,7 @@
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { init, action, view, tick } = require('./game.cjs')
+const { init, action, view, tick, TV_HOST } = require('./game.cjs')
 
 function roomWith(n = 4) {
   const players = Array.from({ length: n }, (_, i) =>
@@ -86,6 +86,74 @@ test('everyone answers before a repeat and the question cannot be bounced right 
       assert.equal(seen.size, count)
     }
   }
+})
+
+test('public turn history records completed answers only and follows the round across a restart', () => {
+  let room = roomWith()
+  room.host = TV_HOST
+  start(room)
+  const { roundId } = view(room, TV_HOST)
+  assert.ok(roundId)
+  assert.equal(view(room, 'p1').turns, undefined)
+  tick(room, room.deadline)
+  const { asker: from, eligible: [target, other] } = view(room, null)
+  act(room, from, 'ask', { target })
+  assert.throws(() => act(room, other, 'answered'))
+  assert.deepEqual(view(room, null).turns, [])
+  act(room, TV_HOST, 'answered', { target: other, from: other })
+  assert.throws(() => act(room, target, 'answered'))
+  act(room, target, 'ask', { target: other })
+  room = JSON.parse(JSON.stringify(room))
+
+  // An unanswered question at timeout is not a completed turn.
+  for (const phase of ['talk', 'vote', 'count', 'tie', 'vote', 'count', 'reveal', 'scores']) {
+    assert.equal(room.phase, phase)
+    for (const id of [null, TV_HOST, from, target]) {
+      const state = view(room, id)
+      assert.equal(state.roundId, roundId)
+      assert.deepEqual(state.turns, [{ from, target }])
+      assert.equal(state.turnCount, 1)
+      assert.deepEqual(state.respondents, [target])
+      if (!state.me) assert.equal(state.secret, undefined)
+    }
+    if (phase === 'reveal') act(room, TV_HOST, 'scores')
+    else if (room.deadline != null) tick(room, room.deadline)
+  }
+  act(room, TV_HOST, 'next')
+  assert.notEqual(view(room, TV_HOST).roundId, roundId)
+  tick(room, room.deadline)
+  assert.deepEqual(view(room, null).turns, [])
+  assert.deepEqual(view(room, null).respondents, [])
+  assert.equal(view(room, null).turnCount, 0)
+  act(room, TV_HOST, 'reset')
+  assert.equal(view(room, TV_HOST).roundId, undefined)
+  start(room)
+  assert.equal(room.round, 1)
+  assert.notEqual(view(room, 'p1').roundId, roundId)
+})
+
+test('older saved rounds can record answers and only the latest 100 pairs are broadcast', () => {
+  const room = roomWith()
+  start(room)
+  act(room, room.host, 'advance')
+  for (const key of ['roundId', 'turns', 'turnCount', 'respondents']) delete room.game[key]
+  const old = view(room, null)
+  assert.equal(old.roundId, null)
+  assert.deepEqual(old.turns, [])
+  assert.equal(old.turnCount, 0)
+  assert.deepEqual(old.respondents, [])
+  const turns = []
+  for (let i = 0; i < 105; i++) {
+    const { asker: from, eligible: [target] } = view(room, null)
+    act(room, from, 'ask', { target })
+    act(room, target, 'answered')
+    turns.push({ from, target })
+  }
+  const state = view(room, null)
+  assert.equal(state.turnCount, 105)
+  assert.equal(room.game.turns.length, 100)
+  assert.deepEqual(state.turns, turns.slice(-100))
+  assert.deepEqual(state.respondents, [...new Set(turns.map(turn => turn.target))])
 })
 
 test('disconnected player can be skipped, reactions expire and cooldown is enforced', () => {

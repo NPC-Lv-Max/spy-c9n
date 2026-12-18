@@ -2,6 +2,11 @@
 // so a readiness change doesn't replay every character's arrival.
 (() => {
   const rooms = new WeakMap();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  // Setting textContent replaces the text node and retriggers live regions.
+  function setText(node, value) {
+    if (node.textContent !== value) node.textContent = value;
+  }
   const paths = {
     check: 'M4 12l5 5L20 6',
     dots: 'M5 12h.1m6.9 0h.1m6.9 0h.1',
@@ -43,7 +48,7 @@
             <button type="button" data-do="settings">${icon('settings')}ตั้งค่า</button>
           </div>
           <div class="lb-controls">
-            <button type="button" data-do="ready"></button>
+            <button type="button" data-do="ready">${icon('check')}<span></span></button>
             <button type="button" data-do="start">${icon('start')}เริ่มเกม</button>
           </div>
         </div>
@@ -61,8 +66,10 @@
     zoom.querySelector('img').src = url;
     find('.lb-qr').onclick = () => zoom.showModal();
     zoom.onclick = () => zoom.close();
+    if (tv) for (const action of ['profile','seat','ready']) find('[data-do="'+action+'"]').hidden = true;
     return {
       box, key: [state.me, state.code].join('/'), crew: find('.lb-crew'), seats: new Map(),
+      title: find('h2').firstChild, toggleLabel: find('[data-do=ready] span'),
       count: find('.lb-count'), ready: find('.lb-ready'), summary: find('.lb-summary'),
       prompt: find('.lb-instruction'), start: find('[data-do=start]'),
       config: find('[data-do=settings]'), toggle: find('[data-do=ready]')
@@ -90,25 +97,32 @@
     };
   }
 
-  function populate(room, state, host) {
-    const len = state.players.length;
-    const columns = len <= 4 ? Math.max(1,len) : Math.ceil(len / 2);
+  function measureMoves(room, players) {
     const previous = new Map();
-    const moving = !matchMedia('(prefers-reduced-motion: reduce)').matches &&
-      (len !== room.seats.size || state.players.some((p,i)=>room.crew.children[i]?.dataset.player!==p.id));
-    // Measure the whole row before removing a seat changes its layout.
-    if (moving) for (const {id} of state.players) {
+    if (reducedMotion.matches || !room.seats.size ||
+        (players.length === room.seats.size && players.every((p,i)=>room.crew.children[i]?.dataset.player===p.id))) return previous;
+    // Capture the old layout before changing any controls or removing a seat.
+    for (const {id} of players) {
       const seat = room.seats.get(id);
       if (seat) previous.set(id, seat.node.getBoundingClientRect());
     }
+    for (const id of previous.keys()) room.seats.get(id).motion?.cancel();
+    return previous;
+  }
+
+  function populate(room, state, host, previous) {
+    const len = state.players.length;
+    const columns = len <= 4 ? Math.max(1,len) : Math.ceil(len / 2);
     for (const [id, seat] of room.seats) {
       if (!state.players.some(p => p.id === id)) {
         seat.node.remove();
         room.seats.delete(id);
       }
     }
-    for (const id of previous.keys()) room.seats.get(id).motion?.cancel();
-    room.crew.style.setProperty('--columns', columns);
+    if (room.columns !== columns) {
+      room.columns = columns;
+      room.crew.style.setProperty('--columns', columns);
+    }
     room.crew.classList.toggle('lb-single', len <= 4);
     state.players.forEach((p, i) => {
       let seat = room.seats.get(p.id);
@@ -119,7 +133,12 @@
         seat.node.style.setProperty('--enter', column < columns / 2 ? '-1' : '1');
       }
       const {node, sprite, name, sign, control, index} = seat;
-      if (room.crew.children[i] !== node) room.crew.insertBefore(node, room.crew.children[i] || null);
+      const current = room.crew.children[i];
+      if (current !== node) {
+        // Atomic moves preserve focus and do not restart the arrival effect.
+        if (node.parentNode && room.crew.moveBefore) room.crew.moveBefore(node, current || null);
+        else room.crew.insertBefore(node, current || null);
+      }
       if (seat.avatar !== p.avatar) {
         seat.avatar = p.avatar;
         window.seatedPose(sprite,p.avatar);
@@ -132,30 +151,35 @@
       }
       node.classList.toggle('lb-self', self);
       node.classList.toggle('lb-host', state.host === p.id);
-      if(name.textContent!==p.name) name.textContent = p.name;
-      index.textContent = String(i+1).padStart(2,'0');
-      control.title = p.name;
-      control.setAttribute('aria-label', [
+      setText(name, p.name);
+      setText(index, String(i+1).padStart(2,'0'));
+      if (control.title !== p.name) control.title = p.name;
+      const label = [
         p.name, self ? 'คุณ' : '', state.host === p.id ? 'เจ้าของห้อง' : '', 'ที่นั่ง ' + (i+1),
         !p.online ? 'หลุดจากห้อง' : p.ready ? 'พร้อมแล้ว' : 'ยังไม่พร้อม',
         host && !self ? 'แตะเพื่อนำออก' : ''
-      ].filter(Boolean).join(' '));
-      control.disabled = !host && !self;
-      if (self) control.dataset.do = 'profile';
-      else if (host) control.dataset.do = 'person:' + p.id;
-      else delete control.dataset.do;
+      ].filter(Boolean).join(' ');
+      if (control.getAttribute('aria-label') !== label) control.setAttribute('aria-label', label);
+      const action = self ? 'profile' : host ? 'person:' + p.id : undefined;
+      if (control.disabled !== !action) control.disabled = !action;
+      if (control.dataset.do !== action) {
+        if (action) control.dataset.do = action;
+        else delete control.dataset.do;
+      }
     });
 
-    if (!moving) return;
+    // Batch final positions before any transform starts.
+    const moves = [];
     for (const [id, before] of previous) {
-      const node = room.seats.get(id).node;
-      const after = node.getBoundingClientRect();
+      const seat = room.seats.get(id);
+      const after = seat.node.getBoundingClientRect();
       const dx = before.left - after.left + (before.width - after.width) / 2;
       const dy = before.bottom - after.bottom;
-      if (Math.abs(dx) + Math.abs(dy) > 2) {
-        room.seats.get(id).motion = node.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],
-          {duration:230, easing:'cubic-bezier(.2,.7,.2,1)'});
-      }
+      if (Math.abs(dx) + Math.abs(dy) > 2) moves.push({seat,dx,dy});
+    }
+    for (const {seat,dx,dy} of moves) {
+      seat.motion = seat.node.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],
+        {duration:230, easing:'cubic-bezier(.2,.7,.2,1)'});
     }
   }
 
@@ -171,32 +195,30 @@
     const total = players.length;
     const count = players.filter(p => p.ready && p.online).length;
     const canStart = count === total && total >= 4;
+    const previous = measureMoves(room, players);
     room.box.classList.toggle('lb-admin', isHost);
     room.box.classList.toggle('lb-all', canStart);
-    room.count.textContent = total + '/11';
-    room.ready.textContent = 'พร้อมแล้ว ' + count + '/' + total;
+    setText(room.count, total + '/11');
+    setText(room.ready, 'พร้อมแล้ว ' + count + '/' + total);
     const category = {mixed:'ผสม',office:'CodePassion',general:'ทั่วไป',custom:'กำหนดเอง'};
-    room.summary.textContent = [
+    setText(room.summary, [
       'สายลับ ' + settings.spies + ' คน',
       settings.minutes + ' นาที',
       settings.rounds ? settings.rounds + ' รอบ' : 'ไม่จำกัดรอบ',
       category[settings.category] + (settings.custom?.length && settings.category !== 'custom' ? ' + เพิ่มเอง' : '')
-    ].join('  ·  ');
-    room.prompt.textContent = total < 4 ? 'รออีก ' + (4-total) + ' คนเพื่อเริ่มเกม'
+    ].join('  ·  '));
+    setText(room.prompt, total < 4 ? 'รออีก ' + (4-total) + ' คนเพื่อเริ่มเกม'
       : canStart ? (isHost ? 'ครบทีมแล้ว เริ่มเกมได้เลย!' : 'พร้อมครบทีมแล้ว รอเจ้าของห้องเริ่มเกม')
       : self && !self.ready ? 'กดพร้อมเล่นเมื่อเลือกตัวละครเสร็จ'
-      : 'รออีก ' + (total-count) + ' คนกดพร้อมเล่น';
-    room.start.hidden = room.config.hidden = !isHost;
-    room.start.disabled = !canStart;
+      : 'รออีก ' + (total-count) + ' คนกดพร้อมเล่น');
+    if (room.start.hidden !== !isHost) room.start.hidden = room.config.hidden = !isHost;
+    if (room.start.disabled !== !canStart) room.start.disabled = !canStart;
     room.box.classList.toggle('lb-empty', total===0);
-    room.box.querySelector('h2').firstChild.textContent=state.tvHost?'ทีวี · เจ้าของห้อง ':'ห้องรอ ';
-    if(!self){
-      for(const action of ['profile','seat','ready'])room.box.querySelector('[data-do="'+action+'"]').hidden=true;
-    }
-    if (self) {
+    setText(room.title, state.tvHost ? 'ทีวี · เจ้าของห้อง ' : 'ห้องรอ ');
+    if (self && room.toggle.getAttribute('aria-pressed') !== String(self.ready)) {
       room.toggle.setAttribute('aria-pressed', String(self.ready));
-      room.toggle.innerHTML = icon('check') + (self.ready ? 'ยกเลิกพร้อม' : 'พร้อมเล่น');
+      setText(room.toggleLabel, self.ready ? 'ยกเลิกพร้อม' : 'พร้อมเล่น');
     }
-    populate(room, state, isHost);
+    populate(room, state, isHost, previous);
   };
 })();

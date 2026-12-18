@@ -27,10 +27,10 @@
 }
 .ar-call {
   position:absolute; display:flex; align-items:center; justify-content:center; gap:1cqw;
-  left:50%; transform:translateX(-50%); width:max-content; max-width:95%; top:2%;
+  left:50%; transform:translateX(-50%); width:max-content; max-width:65%; top:1.5%;
   padding:.28em .75em; border:solid .14cqw #edc28388; border-radius:1.1cqw;
   box-shadow:0 .35cqw 0 var(--ink), 0 0 2.7cqw #040114b8;
-  background:#141021f5; font-size:min(2.6cqw,5.6cqh); line-height:1.15;
+  background:#141021f5; font-size:min(2.6cqw,5cqh); line-height:1.15;
   white-space:nowrap;
 }
 .ar-call span,.ar-tag {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -39,6 +39,23 @@
 .ar-to {color:var(--reply)}
 .ar-to:empty {display:none}
 .ar-verb {flex:none; font-size:.8em; font-weight:500}
+.ar-progress {
+  position:absolute; top:1%; left:1%; display:flex; flex-direction:column;
+  padding:.25em .75em; border:.08em solid #edc28388; border-radius:.7em;
+  background:#141021f5; box-shadow:0 .18em var(--ink);
+  font-size:min(1.5cqw,2.8cqh); line-height:1.28; text-align:left;
+  white-space:nowrap; pointer-events:none;
+}
+.ar-progress b {font:700 1em Plex,monospace; color:var(--ask)}
+.ar-progress span+span b {color:var(--reply)}
+@container (aspect-ratio < 1.35) {
+  .ar-progress {
+    top:10cqw; left:50%; transform:translateX(-50%); flex-direction:row;
+    gap:1.25em; font-size:clamp(11px,2cqw,2.8cqh);
+  }
+  .ar-call {max-width:95%}
+  .ar-stage:has(.tv-turn) .ar-call {max-width:65%}
+}
 .ar-slot,.ar-fx {
   position:absolute; font-size:var(--diam); line-height:1;
   --glow:var(--ask);
@@ -132,4 +149,3 @@
 @media (prefers-reduced-motion: reduce) {
   .ar-stage * {animation:none!important; transition:none!important}
 }
-.ar-stage:has(.tv-turn) .ar-call {max-width:65%}

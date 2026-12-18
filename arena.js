@@ -69,6 +69,10 @@
     const asker = element(banner, 'span', 'ar-from');
     const verb = element(banner, 'span', 'ar-verb');
     const target = element(banner, 'span', 'ar-to');
+    const progress = element(set, 'div', 'ar-progress');
+    progress.setAttribute('role', 'status');
+    progress.innerHTML = '<span>จบแล้ว <b></b> คำถาม</span> <span>ตอบแล้ว <b></b> คน</span>';
+    const [completed, respondents] = progress.querySelectorAll('b');
     const seats = new Map();
     const n = Math.ceil(players.length / 2);
     players.forEach(({avatar, id}, index) => {
@@ -103,7 +107,7 @@
       fx.dataset.avatar = slot.dataset.avatar = avatar;
       seats.set(id,{slot,actor,portrait,tag,fx,x});
     });
-    return {set, key, seats, asker, verb, target, seen:new Set()};
+    return {set, key, seats, asker, verb, target, completed, respondents, seen:new Set()};
   }
 
   // Use one short-lived layer per reaction, so overlapping throws do not interrupt one another.
@@ -179,6 +183,10 @@
     const byId = id => state.players.find(p=>p.id===id);
     const active = byId(state.asker);
     const respondent = byId(state.target);
+    const completed = String(state.turnCount ?? 0);
+    const respondents = (state.respondents?.length ?? 0) + '/' + state.players.length;
+    if (stage.completed.textContent !== completed) stage.completed.textContent = completed;
+    if (stage.respondents.textContent !== respondents) stage.respondents.textContent = respondents;
     if (stage.asker.textContent !== active?.name || stage.target.textContent !== (respondent?.name || '')) {
       stage.asker.textContent = active?.name || '';
       stage.target.textContent = respondent?.name || '';

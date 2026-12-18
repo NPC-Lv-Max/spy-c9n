@@ -2,7 +2,7 @@
 
 // The server owns room membership. Never send a room or its internal round
 // state over the socket. Only view() produces data safe for each recipient.
-const { randomInt } = require('node:crypto')
+const { randomInt, randomUUID } = require('node:crypto')
 
 function shuffled(source) {
   const copy = [...source]
@@ -23,6 +23,7 @@ const TV_HOST = 'tv-host'
 const TV_COMMANDS = new Set(['settings', 'start', 'reset', 'next', 'scores', 'answered', 'skip'])
 const EMOJI = ['🤨', '😂', '🍅', '💨', '👀', '❤️', '🚨', '🐛']
 const BALLOT_MS = 850
+const TURN_HISTORY_LIMIT = 100
 
 function init(room) {
   room.settings = {
@@ -94,9 +95,10 @@ function startRound(room, now) {
   }
   room.round++
   room.game = {
-    location, spies,
+    roundId: randomUUID(), location, spies,
     roles: Object.fromEntries(players.map(id => [id, spies.includes(id) ? 'สายลับ' : roles.pop()])),
     confirmed: [], asker: null, previous: null, target: null, answered: [], early: [],
+    turns: [], turnCount: 0, respondents: [],
     reactions: [], candidates: [], votes: [], runoff: false, shown: 0, caught: null
   }
   phase(room, 'cards', now + 25_000)
@@ -247,6 +249,13 @@ function talkAction(room, id, msg, now) {
       return
     case 'answered':
       ensure(g.target && (id === g.target || id === room.host), 'รอคนที่ถูกถามตอบก่อน')
+      // Unlike answered, these span the entire round. Older saved rooms have no log.
+      g.turns ??= []
+      g.respondents ??= []
+      g.turns.push({ from: g.asker, target: g.target })
+      if (g.turns.length > TURN_HISTORY_LIMIT) g.turns.shift()
+      g.turnCount = (g.turnCount ?? 0) + 1
+      if (!g.respondents.includes(g.target)) g.respondents.push(g.target)
       g.answered.push(g.target)
       g.previous = g.asker
       g.asker = g.target
@@ -346,6 +355,12 @@ function view(room, id, now = Date.now()) {
     ({ id, name, avatar, online, ready: !!ready, score: room.stats[id]?.score ?? 0 }))
   const out = { code, host, me, players, phase, now, deadline, round, settings, locations: pool(settings) }
   if (id === TV_HOST && host === TV_HOST) out.tvHost = true
+  if (g) out.roundId = g.roundId ?? null
+  if (g && phase !== 'cards') {
+    out.turns = (g.turns ?? []).map(({ from, target }) => ({ from, target }))
+    out.turnCount = g.turnCount ?? 0
+    out.respondents = [...(g.respondents ?? [])]
+  }
   if (me && ['cards', 'talk', 'vote', 'count', 'tie', 'last'].includes(phase)) {
     const spy = g.spies.includes(me)
     out.secret = {

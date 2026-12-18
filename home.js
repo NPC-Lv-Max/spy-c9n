@@ -112,7 +112,7 @@
           CodePassion
         </div>
         <div class="home-title">
-          <h1><img src="assets/brand/logo.svg" alt="SPY.C9N"></h1>
+          <h1><img src="assets/brand/logo.svg" width="720" height="180" alt="SPY.C9N"></h1>
           <p>ใครคือสายลับในทีมเรา?</p>
         </div>
         <nav class="home-menu" aria-label="เมนูหลัก">${menus.map(menu).join('')}</nav>

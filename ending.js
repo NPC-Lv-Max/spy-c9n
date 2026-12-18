@@ -46,10 +46,25 @@
       knownSpy ? 'หมดเวลาทายแล้ว!' : caught ? 'ทีมโหวตถูกคนไหม?' : 'ผลโหวตออกแล้ว!';
     return `<div class="fin-count" aria-hidden="true">
       <div class="fin-spot"></div>
+      <div class="fin-scope">
+        <svg viewBox="0 0 200 200" fill="none" stroke="currentColor">
+          <circle cx="100" cy="100" r="96" stroke-width="3" opacity=".32" pathLength="60" stroke-dasharray=".18 .82"/>
+          <circle class="fin-arc" cx="100" cy="100" r="90" stroke-width="2" pathLength="100" stroke-dasharray="100" transform="rotate(-90 100 100)"/>
+          <path stroke-width="2" d="M12 100h12m152 0h12M100 12v12m0 152v12"/>
+        </svg>
+      </div>
       <div class="fin-mystery">${caught ? actor(caught,knownSpy?'identified':'suspect') : '<img src="assets/brand/icon.svg" alt="">'}</div>
       <div class="fin-ticks"><b>3</b><b>2</b><b>1</b></div>
       <div class="fin-who">${caption}</div>
     </div>`;
+  }
+
+  function sparkles(){
+    // Keep the stage decorations out of the actor list and behind faces.
+    return '<div class="fin-sparkles" aria-hidden="true">'+
+      [[12,49],[22,22],[28,82],[75,12],[82,68],[91,33]].map(([x,y],i)=>
+        `<i style="left:${x}%;top:${y}%;--lag:${(i%3)*.105}s"></i>`
+      ).join('')+'</div>';
   }
 
   function reveal(players, r, get, caught) {
@@ -66,6 +81,7 @@
         ${r.spyWin ? '' : actor(staff[0],'cheer')}
         ${spies.map(p=>actor(p,r.spyWin?'escaped':'caught')).join('')}
         ${r.spyWin ? '' : actor(staff[1],'cheer')}
+        ${sparkles()}
       </div>
       <div class="fin-spies"><img src="assets/brand/icon.svg" alt="">สายลับ <strong>${spies.map(p=>esc(p.name)).join(' • ')}</strong></div>
       ${fired ? `<p class="fin-victim">${esc(caught.name)} โดนโหวตออกทั้งที่เป็นพนักงาน</p>` : ''}
@@ -82,7 +98,7 @@
     return `
       <div class="fin-kicker">${s.finished ? 'FINAL SCORES' : 'ROUND '+String(s.round).padStart(2,'0')}</div>
       <h1>${s.finished?'สรุปผลการแข่งขัน':'คะแนนสะสม'}</h1>
-      <div class="fin-scene" aria-hidden="true">${podium}</div>
+      <div class="fin-scene" aria-hidden="true">${podium}${sparkles()}</div>
       <div class="fin-awards">${s.awards.map(({title,winners},i)=>`
         <div><b>${esc(title)}</b><span><strong>${winners.map(id=>esc(get(id).name)).join(' • ')}</strong></span></div>
       `).join('') || '<p>รอบนี้ยังไม่มีใครได้คะแนน</p>'}</div>`;
@@ -90,17 +106,17 @@
 
   function sheet(s, list, scores) {
     const {gains, roles, spies} = s.result;
-    const row = p => {
+    const row = (p,index) => {
       const rank = list.findIndex(other=>other.score===p.score)+1;
       const spy = !scores && spies.includes(p.id);
       const color = scores ? (rank===1?'fin-first':'') : spy ? 'fin-infiltrator' : '';
-      return `<div class="fin-row ${color} ${p.id===s.me?'fin-self':''}">
+      return `<div style="--row:${index}" class="fin-row ${color} ${p.id===s.me?'fin-self':''}">
         ${scores ? `<span class="fin-rank">${rank}</span>` : ''}
         ${portrait(p)}
         <b class="fin-name">${esc(p.name)}</b>
         ${scores ? '' : `<span class="fin-role">${esc(roles[p.id])}</span>`}
         <span class="fin-gain ${gains[p.id]?'':'fin-zero'}">+${gains[p.id]}</span>
-        ${scores ? `<strong class="fin-total">${p.score}</strong>` : ''}
+        ${scores ? `<strong class="fin-total${gains[p.id]?' fin-rise':''}"><span data-before="${p.score-gains[p.id]}">${p.score}</span></strong>` : ''}
       </div>`;
     };
     return `<div class="fin-sheet">

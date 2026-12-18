@@ -409,6 +409,11 @@ async function run() {
   await click(host, 'confirm');
   for (const c of clients) await c.act('confirm');
   await phase('talk');
+  const earlyBounds = await button(host, 'early').boundingBox();
+  assert(
+    earlyBounds.y + earlyBounds.height <= host.viewportSize().height,
+    'Early vote below screen',
+  );
   await poll(() => state().phase === 'talk', 'observer did not enter talk');
   assert.equal(await tv.locator('.ar-slot').count(), 11);
   assert.equal(
@@ -430,6 +435,35 @@ async function run() {
     await poll(() => state().asker === me, 'host not asker');
   }
   const target = state().eligible[0];
+  const originalTile = await button(host, 'person:' + target).elementHandle();
+  const beforeCount = state().turnCount;
+  await click(host, 'book');
+  assert.equal(await host.locator('.nb-marks li').count(), 10);
+  assert.equal(await tv.locator('[data-do="book"]').count(), 0);
+  const suspect = 'mark:' + target + ':suspect';
+  const trust = 'mark:' + target + ':trust';
+  await click(host, suspect);
+  await click(host, trust);
+  assert.equal(
+    await button(host, suspect).getAttribute('aria-pressed'),
+    'false',
+  );
+  await click(host, trust);
+  assert.equal(await host.locator('.nb-marks [aria-pressed=true]').count(), 0);
+  await click(host, suspect);
+  await click(
+    host,
+    'mark:' + clients.find((c) => c.id !== target).id + ':trust',
+  );
+  await settled(host, '.nb-marks button[aria-pressed=true]:last-of-type');
+  await shot(host, 'notebook');
+  await click(host, 'close');
+  assert.equal(
+    await tv.evaluate(() => sessionStorage.getItem('spy-c9n-notebook')),
+    null,
+  );
+  assert(!JSON.stringify(state()).includes('"suspect"'));
+  assert(!JSON.stringify(state()).includes('"trust"'));
   await click(host, 'person:' + target);
   await click(host, 'ask:' + target);
   await poll(() => state().target === target, 'UI question missing');
@@ -451,7 +485,39 @@ async function run() {
     return layer && Number(getComputedStyle(layer).opacity) > 0.8;
   });
   await shot(tv, 'tv-tomato');
+  await click(host, 'book');
+  await click(host, 'book:history');
+  await host.locator('.nb-history em').getByText('ตอนนี้').waitFor();
   await byId(target).act('answered');
+  await poll(
+    () => state().turnCount === beforeCount + 1,
+    'missing completed turn',
+  );
+  await host
+    .locator('.nb-history em')
+    .getByText('#' + (beforeCount + 1))
+    .waitFor();
+  await poll(
+    async () =>
+      (await tv.locator('.ar-progress b').first().innerText()) ===
+      String(beforeCount + 1),
+    'TV counter',
+  );
+  await shot(host, 'turns');
+  assert(
+    await originalTile.evaluate((el) => el.isConnected),
+    'question tile replaced',
+  );
+  await click(host, 'close');
+  await host.reload();
+  await host.locator('#talkers').waitFor();
+  await click(host, 'book');
+  assert.equal(
+    await button(host, suspect).getAttribute('aria-pressed'),
+    'true',
+  );
+  await click(host, 'close');
+
   await click(host, 'hint');
   await click(host, 'close');
   await click(host, 'places');
@@ -462,6 +528,13 @@ async function run() {
   await poll(() => state().early.includes(me), 'host vote request');
   for (const c of clients.slice(0, 5)) await c.act('early');
   await phase('vote');
+  await click(host, 'book');
+  assert.equal(
+    await button(host, suspect).getAttribute('aria-pressed'),
+    'true',
+  );
+  await click(host, 'close');
+  const voteTile = await host.locator('.ballots .tile').first().elementHandle();
   const caught = spy?.id || me;
   const innocent = clients.find((c) => c.id !== caught).id;
   const pick = me === caught ? innocent : caught;
@@ -469,6 +542,7 @@ async function run() {
   await click(host, 'vote:' + pick);
   await poll(() => state().voted?.includes(me), 'host vote missing');
   assert.equal(await tv.locator('[data-do^="vote:"]').count(), 0);
+  assert(await voteTile.evaluate((el) => el.isConnected), 'vote tile replaced');
   for (const c of clients)
     await c.act('vote', { target: c.id === caught ? innocent : caught });
   await phase('count');
@@ -493,10 +567,23 @@ async function run() {
   assert.equal(await tv.locator('.fin-place > b').innerText(), place);
   assert.equal(await tv.locator('.fin-place strong').innerText(), place);
   assert.equal(await tv.locator('.fin-hero h1').innerText(), 'สายลับชนะ!');
+  await click(host, 'book');
+  assert.equal(await host.locator('.nb-marks button').count(), 0);
+  assert.equal(await host.locator('.nb-choice[data-mark=suspect]').count(), 1);
+  assert.equal(await host.locator('.nb-role').count(), 10);
+  await shot(host, 'review');
+  await click(host, 'close');
   await click(host, 'scores');
   await phase('scores');
   await click(host, 'next');
   await phase('cards', false);
+  assert.equal(
+    await host.evaluate(() => sessionStorage.getItem('spy-c9n-notebook')),
+    null,
+  );
+  console.log(
+    'PASS private notebook, reload, turn log, controls, review and new round',
+  );
   await click(host, 'options');
   await host.evaluate(() =>
     Object.defineProperty(navigator, 'clipboard', {

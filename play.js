@@ -6,7 +6,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&
 const codeParams=new URLSearchParams(location.search);
 const colors=['#f5a480','#ffb7a4','#acceb5','#ffd658','#a7baf1','#c6a3f4','#69d7cf','#ff8763','#a6cfea','#ffa99b','#edc376','#83dbc9'];
 const jobs=['QA','Design','Dev','Dev','CTO','Finance','QA ฝึกงาน','Dev','Dev ฝึกงาน','Senior','CEO','Developer'];
-const icons={music:'M9 18V5l12-3v13M9 18a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0M9 9l12-3',mute:'M3 3l18 18M3 9h3l5-4v3m0 5v6l-5-4H3V9m14-3q4 3 3 9',full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',menu:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14m0-14L5 19',gear:'M4 7h7m4 0h5M4 17h3m4 0h9M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',check:'M3 12l6 6L21 6',go:'M3 12h17m-7-7 7 7-7 7',clock:'M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 4V1m-3 0h6m-3 7v5l3 2',touch:'M9 15V5a2 2 0 0 1 4 0v6q2-3 4 0q4 0 3 5l-1 5H9L3 14q1-4 6 1 M5 7q0-6 6-6 5 0 6 5',users:'M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4a4 4 0 0 1 0 7 M18 15q4 1 4 6',pin:'M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13M15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0',hint:'M9 17h6c0-4 4-4 4-9a7 7 0 1 0-14 0c0 5 4 5 4 9M10 21h4',scan:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',heart:'M12 21L4 13C-3 6 6-1 12 6c6-7 15 0 8 7Z'};
+const icons={book:'M6 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6V3M3 7h5M3 12h5M3 17h5M11 8h5m-5 4h4',music:'M9 18V5l12-3v13M9 18a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0M9 9l12-3',mute:'M3 3l18 18M3 9h3l5-4v3m0 5v6l-5-4H3V9m14-3q4 3 3 9',full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',menu:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14m0-14L5 19',gear:'M4 7h7m4 0h5M4 17h3m4 0h9M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',check:'M3 12l6 6L21 6',go:'M3 12h17m-7-7 7 7-7 7',clock:'M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 4V1m-3 0h6m-3 7v5l3 2',touch:'M9 15V5a2 2 0 0 1 4 0v6q2-3 4 0q4 0 3 5l-1 5H9L3 14q1-4 6 1 M5 7q0-6 6-6 5 0 6 5',users:'M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4a4 4 0 0 1 0 7 M18 15q4 1 4 6',pin:'M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13M15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0',hint:'M9 17h6c0-4 4-4 4-9a7 7 0 1 0-14 0c0 5 4 5 4 9M10 21h4',scan:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',heart:'M12 21L4 13C-3 6 6-1 12 6c6-7 15 0 8 7Z'};
 const ico=k=>`<svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 const btn=(a,label,cls='',icon='',disabled=false)=>`<button type="button" class="btn ${cls}" data-do="${a}" ${disabled?'disabled':''}>${icon?ico(icon):''}${label}</button>`;
 const tool=(a,k,title)=>`<button type="button" class="tool" data-do="${a}" title="${title}" aria-label="${title}">${ico(k)}</button>`;
@@ -25,6 +25,7 @@ const roomKey=code=>'spy-seat-'+code;
 const read=(key,storage=localStorage)=>{try{return storage.getItem(key)}catch{return null}};
 const write=(key,value,storage=localStorage)=>{try{value?storage.setItem(key,value):storage.removeItem(key)}catch{}};
 let s=null,session=null,firstConnect=true,offset=0,toastTimer,selected=null,lastClock,holdId=null;
+const notebook=window.createNotebook({popup,modal,face,esc,ico,clock});
 const socket=io();
 const fx=window.fx;
 let questKey='', badge='', unlockedRound='';
@@ -88,6 +89,7 @@ function confirmBox(title,caption,action,label='ยืนยัน'){
  modal(title,`<p>${caption}</p><div class="actions">${btn('close','ยกเลิก','light')+btn(action,label)}</div>`)
 }
 function home(){fx.state(null,s);
+ if(s)notebook.sync(null);
  s=null;session=null;selected=0;hide();tools();
  document.body.className='';root.className='';root.removeAttribute('data-phase');window.renderHome(root,openHome)
 }
@@ -107,7 +109,7 @@ function rules(){
  modal('วิธีเล่น',`<div class="rules"><div class="pair">${card('staff')+card('spy')}</div>
  <h3>01 · รวมทีม 4–11 คน</h3><p>ให้คนหนึ่งสร้างห้อง ที่เหลือสแกน QR หรือใส่รหัส เลือกตัวละครคนละตัวแล้วกดพร้อม เล่นบนมือถือได้เลย หรือเลือก “เปิดโหมดทีวี” แล้วกด “สร้างห้องบนทีวี” เพื่อให้ทุกคนสแกน QR จากจอใหญ่</p>
  <h3>02 · ดูการ์ดคนเดียว</h3><p>กดค้างเพื่อดู ปล่อยเพื่อซ่อน พนักงานได้สถานที่เดียวกันแต่บทบาทต่างกัน สายลับต้องตีเนียน ถ้ามีสองคนจะรู้ว่าใครคือคู่หู</p>
- <h3>03 · คุยกันต่อหน้า</h3><p>คนเริ่มเลือกเพื่อนแล้วถามออกเสียงโดยไม่พูดชื่อสถานที่ คนตอบกด “ตอบแล้ว” เพื่อถามต่อ ห้ามถามย้อนทันที และให้คนที่ยังไม่เคยตอบได้เล่นก่อน</p>
+ <h3>03 · คุยกันต่อหน้า</h3><p>คนเริ่มเลือกเพื่อนแล้วถามออกเสียงโดยไม่พูดชื่อสถานที่ คนตอบกด “ตอบแล้ว” เพื่อถามต่อ ห้ามถามย้อนทันที และให้คนที่ยังไม่เคยตอบได้เล่นก่อน เปิด “สมุดนักสืบ” เพื่อดูว่าใครถามใครและจดคนที่สงสัยหรือไว้ใจไว้ส่วนตัว</p>
  <h3>04 · จับโป๊ะ</h3><p>หมดเวลาหรือกดจับโป๊ะเกินครึ่ง ให้โหวตภายใน 30 วินาที ใครได้คะแนนสูงสุดจะถูกจับ ถ้าเสมอให้แก้ต่างอีก 30 วินาทีแล้วโหวตใหม่เฉพาะคนที่เสมอ หากยังเสมอ สายลับรอด</p>
  <h3>05 · ใครชนะ?</h3><p>จับผิดคน สายลับชนะ จับถูกเพียงหนึ่งคน สายลับที่ถูกจับมีเวลา 15 วินาทีเพื่อทายสถานที่ ถ้าทายผิดหรือหมดเวลา พนักงานชนะ สายลับยังทายได้ก่อนโหวตด้วย คำตอบเดียวตัดสินทั้งทีมทันที</p>
  <h3>คะแนนต่อรอบ</h3><p>พนักงานชนะ +3 โหวตถูก +1 สายลับหนีรอด +6 หรือทายถูก +8</p></div>${btn('close','เข้าใจแล้ว','','check')}`)
@@ -270,7 +272,10 @@ for(const k of ['blur','pagehide','visibilitychange'])window.addEventListener(k,
 function clock(){
  if(!s)return;
  const n=s.deadline?Math.max(0,Math.ceil((s.deadline-Date.now()-offset)/1000)):null;
- if(n!==null)document.querySelectorAll('.time').forEach(x=>x.textContent=pad(Math.floor(n/60))+':'+pad(n%60));
+ if(n!==null){
+  const time=pad(Math.floor(n/60))+':'+pad(n%60);
+  document.querySelectorAll('.time').forEach(x=>{if(x.textContent!==time)x.textContent=time});
+ }
  root.classList.toggle('urgent',n!==null&&n<=30&&s.phase==='talk');
  if(n!==lastClock&&n!==null)fx.tick(n,s);
  lastClock=n;
@@ -319,18 +324,46 @@ function choose(id){
  modal(name(id),(ask?btn('ask:'+id,'ถามคนนี้','wide','scan'):'')+
  (s.settings.reactions?`<h3>ส่งรีแอ็กชัน</h3><div class="stickers">${picker}</div><small>ส่งได้ทุก 5 วินาที</small>`:''),'person-dialog');
 }
-const doneStrip=ids=>`<div class="badges">${s.players.map(p=>`<span class="badge ${ids.includes(p.id)?'done':''}">${face(p.avatar)}${ids.includes(p.id)?ico('check'):''}</span>`).join('')}</div>`;
 function deal(zone,changed){
  const done=s.confirmed.includes(s.me);
  if(changed){
- zone.innerHTML=wrap(`${ribbon('ภารกิจที่ '+pad(s.round))}
- <h1>${s.me?'การ์ดของคุณ':'เปิดการ์ดบนมือถือ'}</h1>
- <div class="deck">${s.me?'<button id="hold" aria-label="กดค้างดูการ์ด">'+card('sealed')+'</button>':card('sealed')}</div>
- <p>${s.me?ico('touch')+' กดค้างเพื่อดูบทบาท ปล่อยเพื่อซ่อน':'เก็บบทบาทไว้เป็นความลับ'}</p>
- <div id="confirmed"></div>`,'dealing');
+  zone.innerHTML=wrap(`${ribbon('ภารกิจที่ '+pad(s.round))}
+  <h1>${s.me?'การ์ดของคุณ':'เปิดการ์ดบนมือถือ'}</h1>
+  <div class="deck">${s.me?'<button id="hold" aria-label="กดค้างดูการ์ด">'+card('sealed')+'</button>':card('sealed')}</div>
+  <p>${s.me?ico('touch')+' กดค้างเพื่อดูบทบาท ปล่อยเพื่อซ่อน':'เก็บบทบาทไว้เป็นความลับ'}</p>
+  <div id="confirmed"><div class="badges">${s.players.map(p=>`<span class="badge">${face(p.avatar)+ico('check')}</span>`).join('')}</div>
+  <p></p>${s.me?btn('confirm','เข้าใจแล้ว','wide','check'):''}</div>`,'dealing');
+  if(!s.me){
+   // Prepare both TV gestures during the card phase, before the first turn.
+   for(const pose of ['ask','answer']){
+    const img=new Image();img.fetchPriority='low';img.src='assets/poses/'+pose+'.png';
+   }
+  }
  }
- $('#confirmed').innerHTML=doneStrip(s.confirmed)+`<p>พร้อมแล้ว ${s.confirmed.length} / ${s.players.length} คน</p>`+
- (s.me?btn('confirm',done?'รอเพื่อนเปิดการ์ด':'เข้าใจแล้ว','wide','check',done):'');
+ const confirmed=$('#confirmed');
+ confirmed.querySelectorAll('.badge').forEach((el,i)=>el.classList.toggle('done',s.confirmed.includes(s.players[i].id)));
+ confirmed.querySelector('p').textContent='พร้อมแล้ว '+s.confirmed.length+' / '+s.players.length+' คน';
+ if(s.me&&done){
+  const button=confirmed.querySelector('button');
+  if(!button.disabled){button.disabled=true;button.lastChild.textContent='รอเพื่อนเปิดการ์ด'}
+ }
+}
+
+// Preserve the original buttons and keyboard focus through player and vote updates.
+function tile(id,label){
+ return `<button class="tile" data-do="person:${id}">${faceOf(id)}<span>${label}</span><i hidden></i></button>`;
+}
+function updateTile(button,status,disabled,marker){
+ const cls='tile '+status;
+ if(button.className!==cls)button.className=cls;
+ if(button.disabled!==!!disabled)button.disabled=!!disabled;
+ const mark=button.lastElementChild;
+ if(mark.dataset.value!==marker){
+  mark.hidden=!marker;
+  mark.dataset.value=marker;
+  if(marker==='check')mark.innerHTML=ico('check');
+  else mark.textContent=marker;
+ }
 }
 function talk(zone,prev){
  if(!s.me){
@@ -346,25 +379,27 @@ function talk(zone,prev){
   }
   return;
  }
- if(prev?.phase!=='talk'){
+ if(!zone.querySelector('#talkers')){
  zone.innerHTML=wrap(`<button id="hold" class="peek">${card('sealed')}<span>การ์ดลับ<small>กดค้างดูบทบาท</small></span>${ico('touch')}</button>
- <div id="turn"></div><div id="talkers" class="tiles"></div>
- <div class="commands"><div class="actions">${btn('places','สถานที่','light','pin')}
- ${s.settings.hints?btn('hint','ช่วยคิดคำถาม','light','hint'):''}</div><div id="requests"></div></div>`,'talk-box');
+ <div id="turn"></div><div id="talkers" class="tiles">${s.players.map(p=>tile(p.id,p.id===s.me?'คุณ':esc(p.name))).join('')}</div>
+ <div class="commands"><div class="actions">${btn('book','สมุดนักสืบ','mint','book')}${btn('places','สถานที่','light','pin')}
+ ${s.settings.hints?btn('hint','คำถาม','light','hint'):''}</div><div id="requests"></div></div>`,'talk-box');
  }
  const asking=s.me===s.asker&&!s.target;
  const prompt=s.target?(s.me===s.target?'ถึงตาคุณตอบแล้ว':name(s.asker)+' ถาม '+name(s.target)):asking?'คุณจะถามใคร?':name(s.asker)+' กำลังเลือกคนถาม';
  const reply=s.target&&(s.me===s.target||host());
  const skip=host()&&!player(s.asker).online&&!s.target;
  const help=asking?'เลือกคนที่มีกรอบสีทอง':s.settings.reactions?'แตะรูปเพื่อนเพื่อส่งรีแอ็กชัน':'ฟังให้ดีว่าใครมีพิรุธ';
- $('#turn').innerHTML='<h1>'+prompt+'</h1>'+(reply?btn('answered',s.me===s.target?'ตอบแล้ว':'ให้คนตอบถามต่อ','mint','go'):skip?btn('skip','ข้ามคนที่ออฟไลน์'):`<p>${help}</p>`);
- $('#talkers').innerHTML=s.players.map(p=>{
- const active=p.id===s.asker?'asker':p.id===s.target?'answerer':'';
- const eligible=asking&&s.eligible.includes(p.id);
- const own=p.id===s.me;
- return `<button class="tile ${active} ${eligible?'possible':''}" data-do="person:${p.id}" ${own||(!eligible&&!s.settings.reactions)?'disabled':''}>
- ${face(p.avatar)}<span>${own?'คุณ':esc(p.name)}</span>${!p.online?'<i>หลุด</i>':active?'<i>'+(active==='asker'?'ถาม':'ตอบ')+'</i>':''}</button>`
- }).join('');
+ const turn=$('#turn');
+ const turnHtml='<h1>'+prompt+'</h1>'+(reply?btn('answered',s.me===s.target?'ตอบแล้ว':'ให้คนตอบถามต่อ','mint','go'):skip?btn('skip','ข้ามคนที่ออฟไลน์'):`<p>${help}</p>`);
+ if(turn.lastHtml!==turnHtml){turn.innerHTML=turnHtml;turn.lastHtml=turnHtml}
+ const tiles=$('#talkers').children;
+ s.players.forEach((p,i)=>{
+  const active=p.id===s.asker?'asker':p.id===s.target?'answerer':'';
+  const eligible=asking&&s.eligible.includes(p.id);
+  updateTile(tiles[i],active+(eligible?' possible':''),p.id===s.me||(!eligible&&!s.settings.reactions),
+   !p.online?'หลุด':active==='asker'?'ถาม':active==='answerer'?'ตอบ':'');
+ });
  if(s.early.length!==prev?.early?.length||s.early.includes(s.me)!==prev?.early?.includes(s.me)){
  $('#requests').innerHTML=btn('early',(s.early.includes(s.me)?'ยกเลิกจับโป๊ะ':'จับโป๊ะ')+' · '+s.early.length+'/'+(Math.floor(s.players.length/2)+1),'wide','scan');
  }
@@ -377,7 +412,8 @@ function talk(zone,prev){
  bubble.style.left=(to.left+to.width/2)+'px';bubble.style.top=(to.top+to.height*.34)+'px';
  bubble.textContent=r.emoji;
  document.body.append(bubble);
- const toss=r.emoji==='🍅'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){setTimeout(()=>bubble.remove(),1200);continue}
+ const toss=r.emoji==='🍅';
  const anim=bubble.animate(toss?[
  {transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(.45)`},
  {transform:`translate(${(from.x-to.x)/2}px,${(from.y-to.y)/2-70}px) rotate(180deg)`,offset:.2},
@@ -393,20 +429,29 @@ function ballots(zone,prev){
  const count=phase==='count',tie=phase==='tie';
  const latest=ballots.at(-1);
  const ballotText=latest?`<div class="ballot">${faceOf(latest.from)}<span>${name(latest.from)}</span>${ico('go')}${faceOf(latest.target)}<span>${name(latest.target)}</span></div>`:'กำลังเปิดบัตรลงคะแนน…';
- const list=candidates.map(id=>{
- const p=player(id);
- const tally=ballots.filter(b=>b.target===id).length;
- const disabled=!me||myVote||id===me||count||tie;
- const mark=count?`<i>${tally}</i>`:!tie&&voted.includes(id)?`<i>${ico('check')}</i>`:'';
- return `<button class="tile ${myVote===id?'picked':''} ${latest?.target===id?'hit':''}" data-do="person:${id}" ${disabled?'disabled':''}>
- ${face(p.avatar)}<span>${esc(p.name)}${id===me?' (คุณ)':''}</span>${mark}</button>`
- }).join('');
- const heading=tie?'คะแนนเสมอ!':count?'เปิดคะแนนทีละใบ':candidates.length<players.length?'โหวตตัดสิน':'ใครคือสายลับ?';
+ if(!zone.querySelector('.ballots')){
+  const heading=tie?'คะแนนเสมอ!':count?'เปิดคะแนนทีละใบ':candidates.length<players.length?'โหวตตัดสิน':'ใครคือสายลับ?';
+  const list=candidates.map(id=>tile(id,name(id)+(id===me?' (คุณ)':''))).join('');
+  zone.innerHTML=wrap(`<div>${ribbon(tie?'แก้ต่าง':count?'ผลโหวต':'ลงคะแนนลับ')}<h1>${heading}</h1></div>
+  <div class="vote-copy"></div><div class="tiles">${list}</div>
+  ${phase==='vote'?`<div class="progress">โหวตแล้ว <span></span> / ${players.length} คน<meter min="0" max="${players.length}"></meter></div>`:''}
+  ${count?'<p></p>':me?btn('book','สมุดนักสืบ','quiet','book'):''}`,'ballots');
+ }
  const copy=tie?'ให้คนที่เสมอกันแก้ต่าง ก่อนโหวตอีกครั้ง':count?ballotText:myVote?'คุณโหวตให้ '+name(myVote):me?'เลือกคนที่คุณสงสัยที่สุด':'เลือกคนที่สงสัยบนมือถือ';
- zone.innerHTML=wrap(`<div>${ribbon(tie?'แก้ต่าง':count?'ผลโหวต':'ลงคะแนนลับ')}<h1>${heading}</h1></div>
- <div class="vote-copy">${copy}</div><div class="tiles">${list}</div>
- ${phase==='vote'?`<div class="progress">โหวตแล้ว ${voted.length} / ${players.length} คน<meter min="0" max="${players.length}" value="${voted.length}"></meter></div>`:''}
- ${count?'<p>นับแล้ว '+ballots.length+' ใบ</p>':''}`,'ballots');
+ if(prev?.phase!==phase||prev.myVote!==myVote||(count&&prev.ballots?.length!==ballots.length)||!$('.vote-copy').hasChildNodes()){
+  $('.vote-copy').innerHTML=copy;
+ }
+ const tiles=$('.ballots .tiles').children;
+ candidates.forEach((id,i)=>{
+  const tally=count?ballots.filter(b=>b.target===id).length:0;
+  updateTile(tiles[i],myVote===id?'picked':latest?.target===id?'hit':'',
+   !me||myVote||id===me||count||tie,tally?String(tally):voted?.includes(id)?'check':'');
+ });
+ if(count)$('.ballots>p').textContent='นับแล้ว '+ballots.length+' ใบ';
+ if(voted){
+  $('.progress span').textContent=voted.length;
+  $('.progress meter').value=voted.length;
+ }
 }
 function lastChance(zone){
  const caught=s.me===s.caught;
@@ -430,23 +475,25 @@ socket.on('state',v=>{
  s=v;offset=v.now-Date.now();
  if(v.phase==='lobby')unlockedRound='';
  trackReward(v);
- const changed=prev?.phase!==s.phase||prev.code!==s.code;
+ const changed=prev?.phase!==s.phase||prev.code!==s.code||prev.me!==s.me||prev.roundId!==s.roundId;
  if(changed){
  hide();lastClock=null;frame();
  document.querySelectorAll('.burst').forEach(el=>el.remove());
  }else if(!s.me){
- $('.hud-details span').innerHTML=ico('users')+' '+s.players.length+'/11';
+ if(prev.players.length!==s.players.length)$('.hud-details span').innerHTML=ico('users')+' '+s.players.length+'/11';
  }
+ notebook.sync(v);
  const zone=$('.stage');
  switch(s.phase){
  case 'lobby':window.lobby(zone,s);break;
  case 'cards':deal(zone,changed);break;
  case 'talk':talk(zone,prev);break;
  case 'count':case 'vote':case 'tie':ballots(zone,prev);break;
- case 'last':lastChance(zone);break;
+ case 'last':if(changed)lastChance(zone);break;
  case 'reveal':case 'scores':
  if(changed||prev.host!==s.host){
   window.ending(zone,s,a=>a==='reset'?reset():act(a));
+  if(s.me)zone.querySelector('.fin-hero').insertAdjacentHTML('beforeend',btn('book','เปิดสมุดเทียบผลเฉลย','quiet','book'));
   if(s.me&&unlockedRound===s.me+'-'+s.round){
    const notice=document.createElement('div');
    notice.className='quest complete';
@@ -466,6 +513,8 @@ document.addEventListener('click',async e=>{
  if(!key)return;
  const [a,id]=key.split(':');
  switch(a){
+ case 'book':return notebook.open(id);
+ case 'mark':return notebook.mark(id,key.split(':')[2],e.target.closest('button'));
  case 'copy':return copyRoom(e.target.closest('button'));
  case 'close':return hide();
  case 'music':fx.toggle();return tools();
