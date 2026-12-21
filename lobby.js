@@ -38,7 +38,7 @@
             <span class="lb-ready" aria-live="polite"></span>
           </div>
           <div class="lb-crew" role="list" aria-label="ผู้เล่นและที่นั่ง"></div>
-          <div class="lb-summary"></div>
+          <button type="button" data-do="catalog" class="lb-summary"></button>
         </div>
         <div class="lb-foot">
           <div class="lb-instruction" role="status"></div>
@@ -204,7 +204,7 @@
     setText(room.ready, 'พร้อมแล้ว ' + count + '/' + total);
     const category = {mixed:'ผสม',office:'CodePassion',general:'ทั่วไป',custom:'กำหนดเอง'};
     setText(room.summary, [
-      'สายลับ ' + settings.spies + ' คน',
+      'ดูสถานที่ทั้งหมด · สายลับ ' + settings.spies + ' คน',
       settings.minutes + ' นาที',
       settings.rounds ? settings.rounds + ' รอบ' : 'ไม่จำกัดรอบ',
       category[settings.category] + (settings.custom?.length && settings.category !== 'custom' ? ' + เพิ่มเอง' : '')

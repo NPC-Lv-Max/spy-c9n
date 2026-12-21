@@ -148,11 +148,12 @@ function concludeCount(room, now) {
   } else {
     g.caught = leaders[0]
     if (!g.spies.includes(g.caught)) return finish(room, true, 'ทีมโหวตผิดคน สายลับหนีรอด')
-    phase(room, 'last', now + 15_000)
+    phase(room, 'last', now + 25_000)
   }
 }
 
 function guess(room, name) {
+  ensure(!room.history.slice(0,-1).includes(name), 'สถานที่นี้ออกไปแล้ว')
   ensure(pool(room.settings).includes(name), 'เลือกสถานที่จากรายชื่อเท่านั้น')
   const correct = name === room.game.location
   finish(room, correct, correct ? 'สายลับทายสถานที่ถูก' : 'สายลับทายสถานที่ผิด', name)
@@ -385,6 +386,7 @@ function action(room, id, msg, now = Date.now()) {
       ensure(type === 'guess' && g.caught === id, 'เฉพาะสายลับที่ถูกจับเท่านั้น')
       return guess(room, msg.location)
     case 'reveal':
+      if (type === 'next' && !complete(room)) return startRound(room, now)
       ensure(type === 'scores')
       return phase(room, 'scores')
     case 'scores':
@@ -402,6 +404,9 @@ function view(room, id, now = Date.now()) {
     ({ id, name, avatar, accessory, online, ready: !!ready, score: room.stats[id]?.score ?? 0 }))
   const paused = room.pausedAt != null
   const out = { code, host, me, players, phase, now, deadline, paused, round, settings, locations: pool(settings) }
+  out.groups = out.locations.map(name => locations.find(l => l.name === name)?.group ?? 'เพิ่มเอง')
+  // The final history entry is the current secret.
+  out.used = room.history.slice(0,-1).map((name,i)=>({name, round: round-room.history.length+1+i}))
   if (paused) out.remainingMs = deadline - room.pausedAt
   if (id === TV_HOST && host === TV_HOST) out.tvHost = true
   if (g) out.roundId = g.roundId ?? null
@@ -448,8 +453,9 @@ function view(room, id, now = Date.now()) {
     case 'reveal':
     case 'scores':
       out.result = g.result
+      out.finished = complete(room)
       if (phase === 'scores') Object.assign(out, {
-        finished: complete(room), awards: awards(room), roundAwards: roundAwards(room)
+        awards: awards(room), roundAwards: roundAwards(room)
       })
       break
   }

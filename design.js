@@ -12,7 +12,7 @@ const face=i=>{
  const [x,y,d,w,h]=faceData[i];
  return '<span aria-hidden="true" class="face" style="--bg:'+colors[i]+'"><img src="'+art(i)+'" style="width:'+w/d*100+'%;left:'+(50-x/d*100)+'%;top:'+(53-y/d*100)+'%"></span>'
 };
-const card=k=>'<img class="card" draggable="false" alt="'+({spy:'สายลับ',staff:'พนักงาน',sealed:'ลับเฉพาะ'})[k]+'" src="assets/cards/'+k+'.svg">';
+const card=k=>'<img class="card" draggable="false" alt="'+({spy:'สายลับ',staff:'คนทั่วไป',sealed:'ลับเฉพาะ'})[k]+'" src="assets/cards/'+k+'.svg">';
 const paths={
  lock:'M6 10V7a6 6 0 0 1 12 0v3 M4 10h16v12H4zM12 15v2',
  clock:'M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 4V1m-3 0h6m-3 7v5l3 2',
@@ -63,11 +63,11 @@ function phone(){
  switch(stage){
  case 0:return '<div class="titleArt"></div>'+logo+'<h1>ใครคือสายลับในทีมเรา?</h1><div class="menus">'+btn('สร้างห้อง',1,'plus')+btn('เข้าร่วมห้อง',1,'arrow','light')+btn('เปิดโหมดทีวี',1,'tv','minor')+'</div>';
  case 1:return head+'<h1>เลือกตัวละคร</h1><p>ตัวละครของคุณ · '+people[player]+'</p>'+tiles('pick')+btn('พร้อมเล่น',2,'check');
- case 2:return head+'<h1>การ์ดของคุณ</h1><div class="roleTabs">'+['staff','spy'].map((s,i)=>'<button data-role="'+s+'" aria-pressed="'+(s===secret)+'">'+(['พนักงาน','สายลับ'][i])+'</button>').join('')+'</div><button class="flip" id="hold"><span class="cover">'+card('sealed')+'</span><span class="inside">'+card(secret)+'</span></button><div class="secretText"><div class="cover">'+ico('touch')+' กดค้างเพื่อเปิดการ์ด</div><div class="inside">'+(secret==='staff'?'ห้องประชุมลูกค้า<small>บทบาท · ผู้นำเสนอโปรเจกต์</small>':'คุณคือสายลับ<small>ฟังให้ดี แล้วทายสถานที่ให้ถูก</small>')+'</div></div>'+btn('เข้าใจแล้ว',3,'check');
+ case 2:return head+'<h1>การ์ดของคุณ</h1><div class="roleTabs">'+['staff','spy'].map((s,i)=>'<button data-role="'+s+'" aria-pressed="'+(s===secret)+'">'+(['คนทั่วไป','สายลับ'][i])+'</button>').join('')+'</div><button class="flip" id="hold"><span class="cover">'+card('sealed')+'</span><span class="inside">'+card(secret)+'</span></button><div class="secretText"><div class="cover">'+ico('touch')+' กดค้างเพื่อเปิดการ์ด</div><div class="inside">'+(secret==='staff'?'ห้องประชุมลูกค้า<small>บทบาท · ผู้นำเสนอโปรเจกต์</small>':'คุณคือสายลับ<small>ฟังให้ดี แล้วทายสถานที่ให้ถูก</small>')+'</div></div>'+btn('เข้าใจแล้ว',3,'check');
  case 3:return head+'<button class="peek" id="hold"><span class="cover">'+card('sealed')+'<b>'+ico('lock')+' การ์ดลับ<small>กดค้างเพื่อดูบทบาท</small></b>'+ico('touch')+'</span><span class="inside">'+card(secret)+'<b>'+(secret==='spy'?'คุณคือสายลับ<small>ทายสถานที่ให้ถูก</small>':'ห้องประชุมลูกค้า<small>บทบาท · ผู้นำเสนอโปรเจกต์</small>')+'</b></span></button><h1>คุณจะถามใคร?</h1>'+tiles('talk')+btn('ถาม'+people[selected],4,'spy');
  case 4:return head+'<h1>ใครคือสายลับ?</h1><p>เลือกคนที่คุณสงสัยที่สุด</p>'+tiles('vote')+btn('โหวต'+people[selected],5,'vote');
  case 5:return head+card('spy')+'<h1>ที่นี่คือที่ไหน?</h1><div class="locations">'+locations.map((s,i)=>'<button data-guess="'+i+'" aria-pressed="'+(guess===i)+'">'+s+'</button>').join('')+'</div>'+btn('ยืนยันคำตอบ',6,'check');
- case 6:return head+'<div class="caught">'+face(9)+tag('SPY #10')+'</div><h1>พี่ตองคือสายลับ!</h1><p>'+(guess===1?'สายลับชนะ':'พนักงานชนะ')+'</p><div class="ticket"><small>สถานที่ลับ</small><b>ห้องประชุมลูกค้า</b><small>สายลับทายว่า</small><b>'+locations[guess]+'</b></div>'+btn('ดูคะแนน',7,'star');
+ case 6:return head+'<div class="caught">'+face(9)+tag('SPY #10')+'</div><h1>พี่ตองคือสายลับ!</h1><p>'+(guess===1?'สายลับชนะ':'คนทั่วไปชนะ')+'</p><div class="ticket"><small>สถานที่ลับ</small><b>ห้องประชุมลูกค้า</b><small>สายลับทายว่า</small><b>'+locations[guess]+'</b></div>'+btn('ดูคะแนน',7,'star');
  case 7:return head+'<h1>คะแนนรวม</h1><div class="scores">'+rank.map((i,n)=>'<div><span>'+id(n)+'</span>'+face(i)+people[i]+'<b>'+pts[n]+'</b></div>').join('')+'</div>'+btn('กลับห้องรอ',1,'arrow');
  }
 }

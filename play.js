@@ -11,7 +11,7 @@ const ico=k=>`<svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="n
 const btn=(a,label,cls='',icon='',disabled=false)=>`<button type="button" class="btn ${cls}" data-do="${a}" ${disabled?'disabled':''}>${icon?ico(icon):''}${label}</button>`;
 const tool=(a,k,title)=>`<button type="button" class="tool" data-do="${a}" title="${title}" aria-label="${title}">${ico(k)}</button>`;
 const pad=n=>String(n).padStart(2,'0');
-const card=k=>`<img alt="${({spy:'สายลับ',staff:'พนักงาน',sealed:'ลับเฉพาะ'})[k]}" class="role-card" src="assets/cards/${k}.svg" draggable="false">`;
+const card=k=>`<img alt="${({spy:'สายลับ',staff:'คนทั่วไป',sealed:'ลับเฉพาะ'})[k]}" class="role-card" src="assets/cards/${k}.svg" draggable="false">`;
 function face(n){
  const {x,y,d,w,src}=window.spyCast(n);
  return `<span class="portrait" style="--bg:${colors[n-1]}"><img alt="" src="${src}" style="width:${w/d*100}%;left:${50-x/d*100}%;top:${53-y/d*100}%"></span>`
@@ -114,12 +114,12 @@ function openHome(type){
 function rules(){
  modal('วิธีเล่น',`<div class="rules"><div class="pair">${card('staff')+card('spy')}</div>
  <h3>01 · รวมทีม 4–11 คน</h3><p>ให้คนหนึ่งสร้างห้อง ที่เหลือสแกน QR หรือใส่รหัส เลือกตัวละครคนละตัวแล้วกดพร้อม เล่นบนมือถือได้เลย หรือเลือก “เปิดโหมดทีวี” แล้วกด “สร้างห้องบนทีวี” เพื่อให้ทุกคนสแกน QR จากจอใหญ่</p>
- <h3>02 · ดูการ์ดคนเดียว</h3><p>กดค้างเพื่อดู ปล่อยเพื่อซ่อน พนักงานได้สถานที่เดียวกันแต่บทบาทต่างกัน สายลับต้องตีเนียน ถ้ามีสองคนจะรู้ว่าใครคือคู่หู</p>
- <h3>03 · ถามตอบด้วยเสียง</h3><p>ถ้าอยู่คนละที่ ให้เปิดสายกลุ่มในแอปที่ใช้คุยกันก่อน คนเริ่มเลือกเพื่อนแล้วถามออกเสียงโดยไม่พูดชื่อสถานที่ คนตอบกด “ตอบแล้ว” เพื่อถามต่อ ห้ามถามย้อนทันที และให้คนที่ยังไม่เคยตอบได้เล่นก่อน เปิด “สมุดนักสืบ” เพื่อดูว่าใครถามใครและจดคนที่สงสัยหรือไว้ใจไว้ส่วนตัว</p>
+ <h3>02 · ดูการ์ดคนเดียว</h3><p>กดค้างเพื่อดู ปล่อยเพื่อซ่อน คนทั่วไปได้สถานที่เดียวกันแต่บทบาทต่างกัน สายลับต้องตีเนียน ถ้ามีสองคนจะรู้ว่าใครคือคู่หู</p>
+ <h3>03 · ถามตอบด้วยเสียง</h3><p>ถ้าอยู่คนละที่ ให้เปิดสายกลุ่มในแอปที่ใช้คุยกันก่อน คนเริ่มเลือกเพื่อนแล้วถามออกเสียงโดยไม่พูดชื่อสถานที่ คนตอบกด “ตอบแล้ว” เพื่อถามต่อ ห้ามถามย้อนทันที และให้คนที่ยังไม่เคยตอบได้เล่นก่อน เปิด “สมุดนักสืบ” เพื่อดูว่าใครถามใครและจดคนที่สงสัยหรือไว้ใจไว้ส่วนตัว เปิดสมุดสถานที่เพื่อขีดฆ่าหรือติดดาว สายลับกด “ตอบสถานที่” ในสมุดแล้วเลือกและยืนยันคำตอบ</p>
  <h3>04 · จับโป๊ะ</h3><p>หมดเวลาหรือกดจับโป๊ะเกินครึ่ง ให้โหวตภายใน 30 วินาที ใครได้คะแนนสูงสุดจะถูกจับ ถ้าเสมอให้แก้ต่างอีก 30 วินาทีแล้วโหวตใหม่เฉพาะคนที่เสมอ หากยังเสมอ สายลับรอด</p>
- <h3>05 · ใครชนะ?</h3><p>จับผิดคน สายลับชนะ จับถูกเพียงหนึ่งคน สายลับที่ถูกจับมีเวลา 15 วินาทีเพื่อทายสถานที่ ถ้าทายผิดหรือหมดเวลา พนักงานชนะ สายลับยังทายได้ก่อนโหวตด้วย คำตอบเดียวตัดสินทั้งทีมทันที</p>
+ <h3>05 · ใครชนะ?</h3><p>จับผิดคน สายลับชนะ ถ้าจับสายลับได้ สายลับที่ถูกจับมีเวลา 25 วินาทีเพื่อทายสถานที่ ถ้าทายผิดหรือหมดเวลา คนทั่วไปชนะ สายลับยังทายได้ก่อนโหวตด้วย คำตอบเดียวตัดสินทั้งทีมทันที</p>
  <h3>พักเกม</h3><p>ระหว่างจับเวลา เจ้าของห้องกดเมนูมุมขวาบนแล้วเลือก “พักเกม” ได้ทั้งบนมือถือและทีวี เมื่อพร้อมให้กด “เล่นต่อ”</p>
- <h3>คะแนนต่อรอบ</h3><p>พนักงานชนะ +3 โหวตถูก +1 สายลับหนีรอด +6 หรือทายถูก +8</p></div>${btn('close','เข้าใจแล้ว','','check')}`)
+ <h3>คะแนนต่อรอบ</h3><p>คนทั่วไปชนะ +3 โหวตถูก +1 สายลับหนีรอด +6 หรือทายถูก +8</p></div>${btn('close','เข้าใจแล้ว','','check')}`)
 }
 function profile(mode,code='',taken=[]){
  const me=mode==='profile'?mine():null;
@@ -158,9 +158,10 @@ function settings(){
   const custom=fields.category.value==='custom';
   $('#placeCount').textContent=count+' / 40';
   $('#placeHelp').textContent=custom?'บรรทัดละ 1 แห่ง อย่างน้อย 2 แห่งที่ไม่ซ้ำกัน':'บรรทัดละ 1 แห่ง จะรวมกับหมวดที่เลือก';
+  if(custom&&count&&(!+fields.rounds.value||count<=+fields.rounds.value))$('#placeHelp').textContent+=' · สถานที่น้อย อาจเดารอบสุดท้ายได้หรือวนชุดใหม่';
   fields.custom.setCustomValidity(count>40?'เพิ่มได้สูงสุด 40 แห่ง':custom&&count<2?'ใส่อย่างน้อย 2 แห่งที่ไม่ซ้ำกัน':'');
  };
- fields.custom.oninput=fields.category.onchange=update;
+ fields.custom.oninput=fields.category.onchange=fields.rounds.onchange=update;
  update();
 }
 async function rpc(type,data={}){
@@ -260,8 +261,8 @@ function revealCard(id){
  const z=s.secret;
  secret.innerHTML=`<section class="briefing ${z.spy?'agent':''}">
  <div class="flip">${card(z.spy?'spy':'staff')}</div>
- <div class="stub"><small>${z.spy?'ภารกิจลับ':'สถานที่ลับ'}</small><h2>${z.spy?'ทายสถานที่ให้ถูก':esc(z.location)}</h2>
- <p>${z.spy?(z.ally?'คู่หู · '+name(z.ally):'ฟังคำใบ้แล้วทำตัวให้เนียน'):'บทบาท · '+esc(z.role)}</p></div>
+ <div class="stub"><small>${z.spy?'สายลับ':'คนทั่วไป · บทบาทของคุณ'}</small><h2>${z.spy?'ทายสถานที่ให้ถูก':esc(z.role)}</h2>
+ <p>${z.spy?(z.ally?'คู่หู · '+name(z.ally):'ฟังคำใบ้แล้วทำตัวให้เนียน'):'สถานที่ · '+esc(z.location)}</p></div>
  <p>ปล่อยเพื่อซ่อนทันที</p></section>`;
  secret.hidden=false;
  fx.cue('card');
@@ -293,26 +294,62 @@ function clock(){
   const time=pad(Math.floor(n/60))+':'+pad(n%60);
   document.querySelectorAll('.time').forEach(x=>{if(x.textContent!==time)x.textContent=time});
  }
- root.classList.toggle('urgent',n!==null&&n<=30&&s.phase==='talk');
+ document.body.classList.toggle('clock-low',n!==null&&n<=10);
+  const total=({talk:s.settings.minutes*60,cards:25,last:25,vote:30,tie:30})[s.phase];
+  document.body.style.setProperty('--time-left',total?Math.min(100,n*100/total)+'%':'0%');
+  root.classList.toggle('urgent',n!==null&&n<=30&&s.phase==='talk');
  if(!s.paused&&n!==lastClock&&n!==null)fx.tick(n,s);
  lastClock=n;
 }
 setInterval(clock,200);
 
-function places(guess){
- const html=s.locations.map((x,i)=>guess?btn('guess:'+i,esc(x),'light'):'<span>'+esc(x)+'</span>').join('');
- modal((guess?'ทายได้ครั้งเดียว':'สถานที่ทั้งหมด')+' <span class="time"></span>',`
- <input id="filter" type="search" placeholder="ค้นหาจาก ${s.locations.length} สถานที่" aria-label="ค้นหาสถานที่">
- <div class="places">${html}</div><p id="empty" hidden>ไม่พบสถานที่</p>`,'places-dialog');
- $('#filter').oninput=e=>{
- let hits=0;
- for(const item of $('.places').children){
- item.hidden=!item.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());
- if(!item.hidden)hits++;
+function places(answer=false){
+ const browse=s.phase==='lobby', last=s.phase==='last';
+ const key='spy-place-notes',scope=[s.code,s.roundId,s.me].join('/');
+ let marks={},mode='all';
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(key));
+  if(saved?.scope===scope)marks=saved.marks;
+ }catch{}
+ const used=new Map(s.used.map(x=>[x.name,x.round]));
+ const rows=s.locations.map((name,i)=>({name,i,group:s.groups[i],round:used.get(name)}));
+ modal((browse?'สถานที่ในห้อง':answer?'เลือกคำตอบ':'สมุดสถานที่')+' <span class="time"></span>',`
+ <input id="filter" type="search" placeholder="ค้นหาจาก ${rows.length} สถานที่" aria-label="ค้นหาสถานที่">
+ ${browse?'':`<div class="place-tabs"><button aria-pressed="true" value="all">ทั้งหมด</button><button value="left">ที่เหลือ</button><button value="star">★ สนใจ</button></div>
+ <p id="left"></p>`}
+ <div id="placeList"></div>
+ ${!answer&&s.secret?.spy?btn('answer','ตอบสถานที่','wide','pin'):''}`,'places-dialog');
+ const filter=$('#filter'),list=$('#placeList');
+ function draw(){
+  const left=r=>!r.round&&marks[r.i]!=='cut';
+  if(!browse)$('#left').textContent='เหลือ '+rows.filter(left).length+' จาก '+rows.length+' · '+(answer?'แตะเพื่อเลือกคำตอบ': 'แตะชื่อเพื่อขีดฆ่าหรือคืนค่า');
+  const visible=rows.filter(r=>r.name.toLowerCase().includes(filter.value.trim().toLowerCase())&&
+    (!answer||!r.round)&&(mode==='all'||(mode==='left'?left(r):marks[r.i]==='star')));
+  list.innerHTML=[...new Set(visible.map(r=>r.group))].map(group=>
+   '<h3>'+esc(group)+'</h3><div class="places">'+visible.filter(r=>r.group===group).map(({name,i,round})=>{
+    const label=esc(name),star=marks[i]==='star';
+    if(browse||round)return round?'<span><s>'+label+'</s> · รอบ '+round+'</span>':'<span>'+label+'</span>';
+    return '<div class="place-row '+(marks[i]==='cut'?'cut':'')+'">'+
+     (answer?btn('guess:'+i,label,'light'):'<button data-note="'+i+'">'+label+'</button>')+
+     '<button data-star="'+i+'" aria-label="สนใจ '+label+'" aria-pressed="'+star+'">'+(star?'★':'☆')+'</button></div>';
+   }).join('')+'</div>').join('')||'<p>ไม่พบสถานที่ ลองเลือกทั้งหมด</p>';
  }
- $('#empty').hidden=hits>0;
+ filter.oninput=draw;
+ if(!browse)popup.querySelector('.place-tabs').onclick=e=>{
+  if(!e.target.value)return;
+  mode=e.target.value;
+  for(const b of e.currentTarget.children)b.setAttribute('aria-pressed',b.value===mode);
+  draw();
  };
- clock();
+ list.onclick=e=>{
+  const {note,star}=e.target.dataset,i=note??star;
+  if(i===undefined)return;
+  const mark=note!==undefined?'cut':'star';
+  marks[i]=marks[i]===mark?'':mark;
+  try{sessionStorage.setItem(key,JSON.stringify({scope,marks}))}catch{}
+  draw();
+ };
+ draw();clock();
 }
 function seats(){
  const seat=s.players.findIndex(p=>p.id===s.me);
@@ -368,8 +405,10 @@ function deal(zone,changed){
  if(changed){
   zone.innerHTML=wrap(`${ribbon('ภารกิจที่ '+pad(s.round))}
   <h1>${s.me?'การ์ดของคุณ':'เปิดการ์ดบนมือถือ'}</h1>
+  ${s.me?`<div class="mission-strip"><b>${s.players.length} คน</b><b>สายลับ ${s.settings.spies} คน</b><b>${s.settings.minutes} นาที</b></div>`:''}
   <div class="deck">${s.me?'<button id="hold" aria-label="กดค้างดูการ์ด">'+card('sealed')+'</button>':card('sealed')}</div>
   <p>${s.me?ico('touch')+' กดค้างเพื่อดูบทบาท ปล่อยเพื่อซ่อน':'เก็บบทบาทไว้เป็นความลับ'}</p>
+  ${s.me?'<div class="mission-tip">จำบทบาทของคุณไว้ แล้วถามเพื่อนโดยไม่พูดชื่อสถานที่</div>':''}
   <div id="confirmed"><div class="badges">${s.players.map(p=>`<span class="badge">${face(p.avatar)+ico('check')}</span>`).join('')}</div>
   <p></p>${s.me?btn('confirm','เข้าใจแล้ว','wide','check'):''}</div>`,'dealing');
   if(!s.me){
@@ -421,8 +460,8 @@ function talk(zone,prev){
  }
  if(!zone.querySelector('#talkers')){
  zone.innerHTML=wrap(`<button id="hold" class="peek">${card('sealed')}<span>การ์ดลับ<small>กดค้างดูบทบาท</small></span>${ico('touch')}</button>
- <div id="turn"></div><div id="talkers" class="tiles">${s.players.map(p=>tile(p.id,p.id===s.me?'คุณ':esc(p.name))).join('')}</div>
- <div class="commands"><div class="actions">${btn('book','สมุดนักสืบ','mint','book')}${btn('places','สถานที่','light','pin')}
+ <div id="turn"></div><div id="trail" class="mission-tip"></div><div id="talkers" class="tiles">${s.players.map(p=>tile(p.id,p.id===s.me?'คุณ':esc(p.name))).join('')}</div>
+ <div class="commands"><div class="actions">${btn('book','สมุดนักสืบ','mint','book')}${btn('places','สมุดสถานที่','light','pin')}
  ${s.settings.hints?btn('hint','คำถาม','light','hint'):''}</div><div id="requests"></div></div>`,'talk-box');
  }
  const asking=s.me===s.asker&&!s.target;
@@ -433,6 +472,8 @@ function talk(zone,prev){
  const turn=$('#turn');
  const turnHtml='<h1>'+prompt+'</h1>'+(reply?btn('answered',s.me===s.target?'ตอบแล้ว':'ให้คนตอบถามต่อ','mint','go'):skip?btn('skip','ข้ามคนที่ออฟไลน์'):`<p>${help}</p>`);
  if(turn.lastHtml!==turnHtml){turn.innerHTML=turnHtml;turn.lastHtml=turnHtml}
+ const recent=s.turns.at(-1);
+ $('#trail').innerHTML='ถามแล้ว '+s.turnCount+' ครั้ง · '+(recent?'ล่าสุด '+name(recent.from)+' → '+name(recent.target):'สายลับ '+s.settings.spies+' คน');
  const tiles=$('#talkers').children;
  s.players.forEach((p,i)=>{
   const active=p.id===s.asker?'asker':p.id===s.target?'answerer':'';
@@ -534,11 +575,13 @@ socket.on('state',v=>{
  notebook.sync(v);
  const zone=$('.stage');
  switch(s.phase){
- case 'lobby':window.lobby(zone,s);break;
+ case 'lobby':window.lobby(zone,s);
+ if(popup.open&&popup.classList.contains('places-dialog')&&JSON.stringify(prev?.locations)!==JSON.stringify(s.locations))places();
+ break;
  case 'cards':deal(zone,changed);break;
  case 'talk':talk(zone,prev);break;
  case 'count':case 'vote':case 'tie':ballots(zone,prev);break;
- case 'last':if(changed)lastChance(zone);break;
+ case 'last':if(changed){lastChance(zone);if(s.me===s.caught&&!s.paused)places(true)}break;
  case 'reveal':case 'scores':
  if(changed||prev.host!==s.host){
   window.ending(zone,s,a=>a==='reset'?reset():act(a));
@@ -599,8 +642,11 @@ document.addEventListener('click',async e=>{
  case 'move':hide();return act('seat',{target:id});
  case 'ready':return act(a,{ready:!mine().ready});
  case 'hint':return modal('ลองถามดู',`<blockquote>${esc(s.hints[Math.floor(Math.random()*s.hints.length)])}</blockquote>${btn('hint','สุ่มคำถามใหม่','wide','hint')}`);
- case 'places':return places(s.secret.spy);
- case 'guess':return confirmBox('ยืนยันคำตอบ? <span class="time"></span>',esc(s.locations[id]),'send:'+id);
+ case 'catalog':return places();
+ case 'ranking':return modal('คะแนนสะสม',[...s.players].sort((a,b)=>b.score-a.score).map(p=>'<p>'+esc(p.name)+' · '+p.score+' คะแนน</p>').join(''));
+ case 'answer':return places(true);
+ case 'places':return places(s.phase==='last');
+ case 'guess':return confirmBox('ยืนยันคำตอบ? <span class="time"></span>',esc(s.locations[id])+'<br>ตอบได้ครั้งเดียว ถ้าผิดทีมสายลับจะแพ้ทันที','send:'+id,'ยืนยันคำตอบ');
  case 'send':return act('guess',{location:s.locations[id]});
  case 'reset':return reset();
  case 'clear':return act('reset');

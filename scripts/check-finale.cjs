@@ -179,7 +179,7 @@ async function check(browser, url, config) {
   const { result } = state;
   assert.equal(
     await page.locator('.fin-hero h1').innerText(),
-    result.spyWin ? 'สายลับชนะ!' : 'พนักงานชนะ!',
+    result.spyWin ? 'สายลับชนะ!' : 'คนทั่วไปชนะ!',
   );
   assert.equal(
     await page.locator('.fin-infiltrator').count(),

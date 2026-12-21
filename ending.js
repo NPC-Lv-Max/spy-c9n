@@ -88,7 +88,7 @@
     const spies = r.spies.map(get);
     const fired = caught && !r.spies.includes(caught.id);
     const staff = players.filter(p=>!r.spies.includes(p.id));
-    const title = r.spyWin ? 'สายลับชนะ!' : 'พนักงานชนะ!';
+    const title = r.spyWin ? 'สายลับชนะ!' : 'คนทั่วไปชนะ!';
     return `
       <div class="fin-kicker">${r.spyWin?'SYSTEM BREACHED':'ACCESS DENIED'}</div>
       <h1>${title}</h1>
@@ -101,7 +101,7 @@
         ${sparkles()}
       </div>
       <div class="fin-spies"><img src="assets/brand/icon.svg" alt="">สายลับ <strong>${spies.map(p=>esc(p.name)).join(' • ')}</strong></div>
-      ${fired ? `<p class="fin-victim">${esc(caught.name)} โดนโหวตออกทั้งที่เป็นพนักงาน</p>` : ''}
+      ${fired ? `<p class="fin-victim">${esc(caught.name)} โดนโหวตออกทั้งที่เป็นคนทั่วไป</p>` : ''}
       <div class="fin-place">
         <span>${pin}สถานที่ลับ</span><b class="${r.location.length>25?'fin-long':''}">${esc(r.location)}</b>
         ${r.guess ? `<p>สายลับทายว่า <strong>${esc(r.guess)}</strong></p>` : ''}
@@ -188,10 +188,10 @@
 
   function controls(s,scores) {
     if (s.me===null && !s.tvHost) return '';
-    if (!s.tvHost && s.me!==s.host) return '<div class="fin-wait">รอเจ้าของห้องดำเนินเกมต่อ</div>';
+    if (!s.tvHost && s.me!==s.host) return '<div class="fin-wait"><button class="btn" data-do="ranking">ดูคะแนนสะสม</button> รอเจ้าของห้องดำเนินเกมต่อ</div>';
     const button = (key,label,minor=false) =>
       `<button type="button" class="${minor?'fin-minor':''}" data-finale="${key}" ${key==="reset"?"":'data-do="'+key+'"'}>${label}</button>`;
-    return `<div class="fin-action">${!scores ? button('scores','ดูคะแนนสะสม') :
+    return `<div class="fin-action">${!scores ? button('scores','ดูคะแนนสะสม',!s.finished)+(s.finished?'':button('next','เล่นรอบ '+(s.round+1)+' ต่อเลย')) :
       s.finished ? button('reset','กลับห้องรอ') :
       button('reset','จบเกม',true)+button('next','เล่นรอบต่อไป')}</div>`;
   }

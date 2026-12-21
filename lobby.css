@@ -427,3 +427,8 @@
   .expression img{animation:expression-in .14s ease-out}
   @keyframes expression-in{from{opacity:.78}}
 }
+.lb-room button.lb-summary{
+ background:#241a30;border:1px solid #936443;border-radius:12px;color:#ffdf9e;
+ font-size:clamp(12px,1.75dvh,18px);line-height:1.25;min-height:40px;padding:4px 9px
+}
+.lb-room button.lb-summary:after{content:'  ›';color:var(--mint)}

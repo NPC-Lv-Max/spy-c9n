@@ -221,6 +221,10 @@ async function checkTVHost() {
   await shot(host, 'wardrobe');
   await profile(host, 'Developer', 12);
   await host.locator('.lb-step[data-accessory=star]').waitFor();
+  await click(host, 'catalog');
+  assert.ok(await host.locator('#placeList h3').count());
+  assert.equal(await host.locator('#placeList button').count(),0);
+  await click(host,'close');
   await click(host, 'ready');
   const phones = [];
   for (let n = 2; n <= 11; n++) phones.push(await bot(n, code));
@@ -260,7 +264,7 @@ async function checkTVHost() {
   const place = phones.find((c) => !c.s.secret.spy).s.secret.location;
   if (spy) await spy.act('guess', { location: place });
   else {
-    await click(host, 'places');
+    await click(host, 'places'); await click(host, 'answer');
     const answer = host.getByRole('button', { name: place, exact: true });
     const key = await answer.getAttribute('data-do');
     await answer.click();
@@ -590,6 +594,15 @@ async function run() {
   await click(host, 'hint');
   await click(host, 'close');
   await click(host, 'places');
+  await host.locator('[data-note="0"]').click();
+  await host.locator('[data-star="1"]').click();
+  await click(host,'close');
+  await click(host,'places');
+  assert.equal(await host.locator('.place-row.cut').count(),1);
+  await host.locator('.place-tabs [value=star]').click();
+  assert.equal(await host.locator('.place-row').count(),1);
+  await host.locator('.place-tabs [value=all]').click();
+  await shot(host,'place-notes');
   await host.locator('#filter').fill('สำนักงานบางรัก');
   assert.equal(await host.locator('.places > :visible').count(), 1);
   await click(host, 'close');
@@ -623,7 +636,7 @@ async function run() {
       .waitFor();
   }
   await phase('last');
-  await click(accused, 'places');
+  await accused.locator('#filter').waitFor();
   await accused.locator('#filter').fill(place);
   const answer = accused.getByRole('button', { name: place, exact: true });
   const guess = await answer.getAttribute('data-do');

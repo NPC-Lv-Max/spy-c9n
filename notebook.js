@@ -90,7 +90,7 @@ window.createNotebook = ({ popup, modal, face, esc, ico, clock }) => {
       const title = `<span>${named(p.id)}</span>`;
       if (result)
         return `<li>${title}<b class="nb-choice" data-mark="${choice || ''}">${labels[choice] || '—'}</b>
-        <b class="nb-role">${result.spies.includes(p.id) ? 'สายลับ' : 'พนักงาน'}</b></li>`;
+        <b class="nb-role">${result.spies.includes(p.id) ? 'สายลับ' : 'คนทั่วไป'}</b></li>`;
       return `<li>${title}${Object.entries(labels)
         .map(
           ([value, label]) =>

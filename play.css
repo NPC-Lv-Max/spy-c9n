@@ -339,3 +339,23 @@ input[name=code]{font:bold 28px Plex;letter-spacing:.12em;text-align:center;text
 .break-emblem::before,.break-emblem::after{content:"";background:#26182d;width:.51em;height:54%;border-radius:.12em}
 .on-break *,.on-break *::before,.on-break *::after{animation-play-state:paused!important}
 @media(max-height:460px){.break-emblem{display:none}.break-stage{margin-top:0}}
+.mobile .dealing>.role-card,.mobile .deck,.briefing .flip{width:min(41%,21dvh,176px)}
+.mission-strip,.mission-tip{display:flex;justify-content:center;gap:10px;align-items:center;background:linear-gradient(110deg,#35243f,#201d34);border:1px solid #725477;border-radius:14px;padding:10px 12px;color:#ffe6b7;font-size:14px;max-width:100%;overflow-wrap:anywhere}
+.mission-strip b+b{border-left:1px solid #705663;padding-left:10px;color:var(--mint)}
+.mobile .talk-box{gap:9px}
+#trail{padding:6px 12px;display:block}
+.hud:after,.sheetHead:has(.time):after{content:'';position:absolute;bottom:0;left:0;height:3px;width:var(--time-left,0%);background:var(--mint);transition:width .2s}
+.clock-low .time{color:#ff7767!important;background:#3c1425;border-radius:8px;padding:0 5px}
+.clock-low .hud:after,.clock-low .sheetHead:after{background:#ff6250}
+.place-tabs,.place-row{display:flex;gap:4px;margin:8px 0}
+.place-tabs button,.place-row button{flex:1;border:0;border-radius:10px;background:#433653;color:#fff5df;font:inherit;min-height:44px;overflow-wrap:anywhere}
+.place-tabs [aria-pressed=true],.place-row [aria-pressed=true]{color:#21132b;background:var(--gold)}
+#placeList h3{margin-top:16px;color:var(--mint)}
+#placeList .places{margin:4px 0;gap:6px}
+.place-row{margin:0;min-width:0;font-size:14px}
+.place-row button:last-child{flex:0 0 38px;color:var(--gold);font-size:21px}
+.place-row button[aria-pressed=true]{color:#21132b}
+.place-row.cut button:first-child{text-decoration:line-through;color:#f7989b}
+.places-dialog [data-do=answer]{position:sticky;bottom:0;margin-top:15px}
+#left{font-size:14px;color:#ffe0ae}
+@media(max-width:360px){#placeList .places{grid-template-columns:1fr}}

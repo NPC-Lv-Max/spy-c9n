@@ -207,7 +207,7 @@
   function tick(seconds, current) {
     if (!active() || !current || seconds === lastTick) return;
     lastTick = seconds;
-    if (current.phase === 'talk' && seconds === 30) chime([69, 69], 0, .21);
+    if ((current.phase === 'talk' && seconds === 30) || (current.phase==='last' && seconds===10)) chime([69, 69], 0, .21);
     if (current.phase !== 'count' && seconds >= 1 && seconds <= 5) {
       play(seconds < 3 ? 880 : 660, 0, .16, .074);
       play(2200, 0, .095, .062, 'noise');
