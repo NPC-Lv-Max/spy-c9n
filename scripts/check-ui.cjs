@@ -444,8 +444,10 @@ async function run() {
   const peek = await host.locator('#secret').innerText();
   const place = clients.find((c) => !c.s.secret.spy).s.secret.location;
   const spy = clients.find((c) => c.s.secret.spy);
-  if (spy) assert.ok(peek.includes(place));
-  else assert.ok(!peek.includes(place));
+  if (spy) {
+    assert.equal(await host.locator('#secret .stub h2').textContent(), place);
+    assert.match(await host.locator('#secret .stub p').textContent(), /^บทบาท · .+/);
+  } else assert.ok(!peek.includes(place));
   assert.ok(!(await tv.locator('#root').innerText()).includes(place));
   await host.mouse.up();
   await host.locator('#secret').waitFor({ state: 'hidden' });
@@ -637,6 +639,15 @@ async function run() {
   }
   await phase('last');
   await accused.locator('#filter').waitFor();
+  const choices = accused.locator('.place-row [data-do^="guess:"]');
+  assert.ok(await choices.count() >= 40);
+  assert.ok(await choices.evaluateAll(buttons => buttons.every(b => {
+    const style = getComputedStyle(b);
+    const [r,g,blue] = style.color.match(/\d+/g).map(Number);
+    return Math.max(r,g,blue) < 130 && Number(style.fontWeight) >= 600
+      && b.scrollWidth <= b.clientWidth + 1;
+  })), 'Answer labels must be dark, bold and fit the buttons');
+  await shot(accused,'answer-list');
   await accused.locator('#filter').fill(place);
   const answer = accused.getByRole('button', { name: place, exact: true });
   const guess = await answer.getAttribute('data-do');

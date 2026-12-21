@@ -41,7 +41,7 @@ export default {
    const url=new URL(request.url), path=url.pathname;
    if(path==='/api')return api(request,env.DB,url);
    if(!['GET','HEAD'].includes(request.method))return rejected(405,'Method not allowed');
-   if(path==='/health')return json({ok:true,version:'0.6.3'});
+   if(path==='/health')return json({ok:true,version:'0.6.4'});
    const file=path==='/'?'play.html':path.slice(1);
    const mime=types[file.split('.').pop()];
    if(Object.hasOwn(files,file))return serve(files[file],mime,'no-cache');

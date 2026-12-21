@@ -150,9 +150,9 @@ input[name=code]{font:bold 28px Plex;letter-spacing:.12em;text-align:center;text
 .flip:before{content:'';position:absolute;inset:0;background:url(assets/cards/sealed.svg) center/contain no-repeat;transform:rotateY(180deg)}
 @keyframes unseal{from{transform:rotateY(-175deg) rotate(-6deg)}to{transform:rotateY(0deg) rotate(3deg)}}
 .stub{position:relative;font-size:clamp(17px,2.5dvh,24px);background:var(--cream);color:var(--ink);border-radius:16px;box-shadow:0 6px var(--label);padding:16px;margin:16px 0 26px;animation:sheet-in .2s .1s both;overflow-wrap:anywhere}
-.stub small{font-weight:600;font-size:.77em}
-.stub h2{font-size:1.3em}
-.stub p{border-top:2px dashed #30143240;margin-top:.35em;padding-top:.4em}
+.stub small{font-weight:700;font-size:max(15px,.77em)}
+.stub h2{font-size:1.35em;font-weight:800;line-height:1.4;text-wrap:balance}
+.stub p{font-size:.95em;font-weight:700;border-top:2px dashed #30143240;margin-top:.35em;padding-top:.4em}
 @media(max-height:530px) and (orientation:landscape){
  .briefing{display:grid;grid-template-columns:30% 1fr;align-items:center;width:min(90%,700px);gap:12px}
  .flip{width:min(100%,50dvh);grid-row:span 2}
@@ -348,14 +348,28 @@ input[name=code]{font:bold 28px Plex;letter-spacing:.12em;text-align:center;text
 .clock-low .time{color:#ff7767!important;background:#3c1425;border-radius:8px;padding:0 5px}
 .clock-low .hud:after,.clock-low .sheetHead:after{background:#ff6250}
 .place-tabs,.place-row{display:flex;gap:4px;margin:8px 0}
-.place-tabs button,.place-row button{flex:1;border:0;border-radius:10px;background:#433653;color:#fff5df;font:inherit;min-height:44px;overflow-wrap:anywhere}
+.place-tabs button,.place-row button{flex:1;min-width:0;min-height:44px;border-radius:10px;overflow-wrap:anywhere}
+.place-tabs button,.place-row button:not(.btn){background:#433653;color:#fff5df}
+.places-dialog .places span,.place-row button:first-child{font-size:15px;font-weight:600;line-height:1.5;padding:8px 4px;text-wrap:balance}
+.place-row .btn.light{color:var(--ink);font-weight:700;border:0;box-shadow:inset 0 2px #fff,inset 0 -3px #d9a976}
 .place-tabs [aria-pressed=true],.place-row [aria-pressed=true]{color:#21132b;background:var(--gold)}
 #placeList h3{margin-top:16px;color:var(--mint)}
 #placeList .places{margin:4px 0;gap:6px}
 .place-row{margin:0;min-width:0;font-size:14px}
 .place-row button:last-child{flex:0 0 38px;color:var(--gold);font-size:21px}
 .place-row button[aria-pressed=true]{color:#21132b}
-.place-row.cut button:first-child{text-decoration:line-through;color:#f7989b}
+.place-row.cut button:first-child{text-decoration:line-through}
+.place-row.cut button[data-note]{color:#ffb6bc}
+.place-row.cut .btn.light{color:#742d39}
 .places-dialog [data-do=answer]{position:sticky;bottom:0;margin-top:15px}
 #left{font-size:14px;color:#ffe0ae}
 @media(max-width:360px){#placeList .places{grid-template-columns:1fr}}
+.guess-confirm .chosen-place{display:block;text-align:center;font-size:1.5em;font-weight:700;color:var(--gold);line-height:1.5;margin-bottom:6px}
+.guess-confirm p,#left{text-wrap:balance}
+.guess-confirm p{text-align:center}
+.guess-confirm .actions .btn{padding-inline:6px}
+.guess-confirm .actions .btn:last-child{flex-grow:1.5}
+@media(max-width:360px){
+ .guess-confirm .sheetHead h2{font-size:1.22em}
+ .guess-confirm .actions .btn{font-size:16px}
+}

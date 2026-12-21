@@ -1,6 +1,6 @@
 {
   "name": "spy-c9n-online",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "private": true,
   "scripts": {
     "build": "node build.cjs",

@@ -261,8 +261,8 @@ function revealCard(id){
  const z=s.secret;
  secret.innerHTML=`<section class="briefing ${z.spy?'agent':''}">
  <div class="flip">${card(z.spy?'spy':'staff')}</div>
- <div class="stub"><small>${z.spy?'สายลับ':'คนทั่วไป · บทบาทของคุณ'}</small><h2>${z.spy?'ทายสถานที่ให้ถูก':esc(z.role)}</h2>
- <p>${z.spy?(z.ally?'คู่หู · '+name(z.ally):'ฟังคำใบ้แล้วทำตัวให้เนียน'):'สถานที่ · '+esc(z.location)}</p></div>
+ <div class="stub"><small>${z.spy?'สายลับ':'คนทั่วไป · สถานที่ลับ'}</small><h2>${z.spy?'ทายสถานที่ให้ถูก':esc(z.location)}</h2>
+ <p>${z.spy?(z.ally?'คู่หู · '+name(z.ally):'ฟังคำใบ้แล้วทำตัวให้เนียน'):'บทบาท · '+esc(z.role)}</p></div>
  <p>ปล่อยเพื่อซ่อนทันที</p></section>`;
  secret.hidden=false;
  fx.cue('card');
@@ -304,7 +304,7 @@ function clock(){
 setInterval(clock,200);
 
 function places(answer=false){
- const browse=s.phase==='lobby', last=s.phase==='last';
+ const browse=s.phase==='lobby';
  const key='spy-place-notes',scope=[s.code,s.roundId,s.me].join('/');
  let marks={},mode='all';
  try{
@@ -646,7 +646,12 @@ document.addEventListener('click',async e=>{
  case 'ranking':return modal('คะแนนสะสม',[...s.players].sort((a,b)=>b.score-a.score).map(p=>'<p>'+esc(p.name)+' · '+p.score+' คะแนน</p>').join(''));
  case 'answer':return places(true);
  case 'places':return places(s.phase==='last');
- case 'guess':return confirmBox('ยืนยันคำตอบ? <span class="time"></span>',esc(s.locations[id])+'<br>ตอบได้ครั้งเดียว ถ้าผิดทีมสายลับจะแพ้ทันที','send:'+id,'ยืนยันคำตอบ');
+ case 'guess':
+  modal('ยืนยันคำตอบ? <span class="time"></span>',`
+   <strong class="chosen-place">${esc(s.locations[id])}</strong>
+   <p>ตอบได้ครั้งเดียว ถ้าผิดทีมสายลับจะแพ้ทันที</p>
+   <div class="actions">${btn('close','ยกเลิก','light')+btn('send:'+id,'ยืนยันคำตอบ')}</div>`,'guess-confirm');
+  return clock();
  case 'send':return act('guess',{location:s.locations[id]});
  case 'reset':return reset();
  case 'clear':return act('reset');
