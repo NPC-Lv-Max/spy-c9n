@@ -12,7 +12,6 @@
     dots: 'M5 12h.1m6.9 0h.1m6.9 0h.1',
     off: 'M4 4l16 16m-4-5 3-3m-5 5-2 2a5 5 0 0 1-7-7l2-2m3-3 2-2a5 5 0 0 1 7 7',
     profile: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM3 21a9 7 0 1 1 18 0Z',
-    seat: 'M5 14V6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8M2 10v7h20v-7M6 17v4m12-4v4M6 13h12',
     settings: 'M2 7h5m5 0h10M2 17h10m5 0h5M7 5h5v4H7zM12 15h5v4h-5z',
     start: 'M6 3v18l14-9z',
     expand: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
@@ -44,7 +43,6 @@
           <div class="lb-instruction" role="status"></div>
           <div class="lb-actions">
             <button type="button" data-do="profile">${icon('profile')}ตัวละคร</button>
-            <button type="button" data-do="seat">${icon('seat')}เลือกที่นั่ง</button>
             <button type="button" data-do="settings">${icon('settings')}ตั้งค่า</button>
           </div>
           <div class="lb-controls">
@@ -66,7 +64,7 @@
     zoom.querySelector('img').src = url;
     find('.lb-qr').onclick = () => zoom.showModal();
     zoom.onclick = () => zoom.close();
-    if (tv) for (const action of ['profile','seat','ready']) find('[data-do="'+action+'"]').hidden = true;
+    if (tv) for (const action of ['profile','ready']) find('[data-do="'+action+'"]').hidden = true;
     return {
       box, key: [state.me, state.code].join('/'), crew: find('.lb-crew'), seats: new Map(),
       title: find('h2').firstChild, toggleLabel: find('[data-do=ready] span'),
@@ -202,12 +200,11 @@
     room.box.classList.toggle('lb-all', canStart);
     setText(room.count, total + '/11');
     setText(room.ready, 'พร้อมแล้ว ' + count + '/' + total);
-    const category = {mixed:'ผสม',office:'CodePassion',general:'ทั่วไป',custom:'กำหนดเอง'};
     setText(room.summary, [
       'ดูสถานที่ทั้งหมด · สายลับ ' + settings.spies + ' คน',
       settings.minutes + ' นาที',
       settings.rounds ? settings.rounds + ' รอบ' : 'ไม่จำกัดรอบ',
-      category[settings.category] + (settings.custom?.length && settings.category !== 'custom' ? ' + เพิ่มเอง' : '')
+      (state.locations?.length ?? 0) + ' แห่ง'
     ].join('  ·  '));
     setText(room.prompt, total < 4 ? 'รออีก ' + (4-total) + ' คนเพื่อเริ่มเกม'
       : canStart ? (isHost ? 'ครบทีมแล้ว เริ่มเกมได้เลย!' : 'พร้อมครบทีมแล้ว รอเจ้าของห้องเริ่มเกม')

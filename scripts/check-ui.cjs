@@ -363,15 +363,8 @@ async function run() {
   );
   const me = state().host;
   const byId = (id) => clients.find((c) => c.id === id);
-  await click(host, 'seat');
-  await click(host, 'move:' + clients[2].id);
-  await poll(() => state().players[3].id === me, 'seat order did not update');
-  await tv
-    .locator('.lb-seat')
-    .nth(3)
-    .getByText('พี่มาย', { exact: true })
-    .waitFor();
-  console.log('OK moved seat');
+  assert.equal(await host.locator('[data-do=seat]').count(),0);
+  for(const p of [host,tv])assert.equal(await p.locator('.build-version').innerText(),'v'+require('../package.json').version);
   await click(host, 'settings');
   const form = host.locator('#settingsForm');
   const save = form.locator('[type=submit]');
@@ -382,10 +375,14 @@ async function run() {
   await shot(host, 'settings');
   assert.ok(await form.evaluate((f) => f.scrollWidth <= f.clientWidth + 1));
   await form.locator('[name=spies][value="2"]').check();
-  await form.locator('[name=category]').selectOption('custom');
-  await form.locator('textarea').fill('ห้อง A\nห้อง A');
-  assert.equal(await form.evaluate((f) => f.checkValidity()), false);
-  await form.locator('textarea').fill('ห้อง A\nห้อง B');
+  assert.equal(await form.locator('textarea,select[name=category]').count(),0);
+  const groups=form.locator('[name=categories]');
+  assert.equal(await groups.count(),7);
+  for(const input of await groups.all())await input.uncheck();
+  assert.ok(await save.isDisabled());
+  await groups.nth(0).check();
+  await groups.nth(1).check();
+  assert.equal(await form.locator('#placeCount').innerText(),'12 สถานที่');
   await form.locator('[name=hints]').uncheck();
   await form.locator('[name=reactions]').uncheck();
   await shot(host, 'settings-options');
@@ -396,20 +393,19 @@ async function run() {
     minutes: initial.minutes,
     rounds: initial.rounds,
     spies: '2',
-    category: 'custom',
-    custom: 'ห้อง A\nห้อง B',
+    categories:'เทคโนโลยี',
   });
   await form.locator('[name=spies][value="1"]').check();
   await form.getByRole('button', { name: 'ยกเลิก' }).click();
   await click(host, 'settings');
   assert.equal((await fields()).spies, '2');
   await form.locator('[name=spies][value="1"]').check();
-  await form.locator('[name=category]').selectOption(initial.category);
+  assert.equal(await form.locator('[name=categories]:checked').count(),2);
+  for(const input of await groups.all())await input.check();
   await form.locator('[name=hints]').check();
   await form.locator('[name=reactions]').check();
   await host.locator('select[name=minutes]').selectOption('3');
   await host.locator('select[name=rounds]').selectOption('3');
-  await host.locator('textarea[name=custom]').fill('สำนักงานบางรัก\nลานจอดรถ');
   await host.locator('#settingsForm button:not([type=button])').click();
   await poll(() => state().settings.rounds === 3, 'settings not changed');
   await click(host, 'ready');
@@ -621,7 +617,7 @@ async function run() {
   assert.equal(await host.locator('.place-row').count(),1);
   await host.locator('.place-tabs [value=all]').click();
   await shot(host,'place-notes');
-  await host.locator('#filter').fill('สำนักงานบางรัก');
+  await host.locator('#filter').fill('โรงพยาบาล');
   assert.equal(await host.locator('.places > :visible').count(), 1);
   await click(host, 'close');
   await click(host, 'early');

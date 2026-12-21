@@ -19,6 +19,10 @@ function ensure(ok, message = 'ทำรายการนี้ไม่ได�
 
 const { locations, questions, customRoles } = require('./content.cjs')
 // A reserved id outside the player id format. Only the authenticated TV socket can act as this id.
+const catalog = [...new Set(locations.map(l=>l.group))].map(name=>({
+  name, count:locations.filter(l=>l.group===name).length
+}))
+const allGroups = catalog.map(g=>g.name)
 const TV_HOST = 'tv-host'
 const TV_COMMANDS = new Set(['settings', 'start', 'reset', 'next', 'scores', 'answered', 'skip', 'pause', 'resumeGame'])
 const EMOJI = ['🤨', '😂', '🍅', '💨', '👀', '❤️', '🚨', '🐛']
@@ -27,13 +31,20 @@ const TURN_HISTORY_LIMIT = 100
 
 function init(room) {
   room.settings = {
-    spies: 1, minutes: 6, rounds: 5, category: 'mixed',
-    custom: [], hints: true, reactions: true
+    spies: 1, minutes: 6, rounds: 5, categories: [...allGroups], hints: true, reactions: true
   }
   reset(room)
 }
 
+function migrateLobby(room) {
+  if (!room.settings.categories) {
+    const {category, custom, ...rest}=room.settings
+    room.settings={...rest, categories:[...allGroups]}
+  }
+}
+
 function reset(room) {
+  migrateLobby(room)
   room.phase = 'lobby'
   room.deadline = null
   room.pausedAt = null
@@ -46,26 +57,24 @@ function reset(room) {
 
 function settingsFrom(value) {
   ensure(value && typeof value === 'object', 'ตั้งค่าห้องไม่ถูกต้อง')
-  const { spies, minutes, rounds, category, custom, hints, reactions } = value
+  const { spies, minutes, rounds, categories, hints, reactions } = value
   ensure([1, 2].includes(spies) && [3, 5, 6, 8, 10].includes(minutes)
     && [0, 3, 5, 10].includes(rounds)
-    && ['mixed', 'office', 'general', 'custom'].includes(category)
     && typeof hints === 'boolean' && typeof reactions === 'boolean', 'ตั้งค่าห้องไม่ถูกต้อง')
-  ensure(Array.isArray(custom) && custom.length <= 40, 'เพิ่มสถานที่ได้สูงสุด 40 แห่ง')
-  const names = new Set()
-  for (const name of custom) {
-    ensure(typeof name === 'string' && !/[<>\p{Cc}\p{Cf}]/u.test(name), 'ชื่อสถานที่ไม่ถูกต้อง')
-    const clean = name.normalize().trim().replace(/\s+/gu, ' ')
-    ensure(clean && [...clean].length <= 50, 'ชื่อสถานที่ต้องยาว 1 ถึง 50 ตัวอักษร')
-    names.add(clean)
-  }
-  ensure(category !== 'custom' || names.size >= 2, 'เพิ่มสถานที่ที่ไม่ซ้ำกันอย่างน้อย 2 แห่ง')
-  return { spies, minutes, rounds, category, custom: [...names], hints, reactions }
+  ensure(!('custom' in value || 'category' in value) && Array.isArray(categories)
+    && categories.length > 0 && categories.length <= allGroups.length
+    && new Set(categories).size === categories.length && categories.every(g=>allGroups.includes(g)),
+    'เลือกอย่างน้อย 1 หมวดจากรายการ')
+  return { spies, minutes, rounds, categories: [...categories], hints, reactions }
 }
 
-function pool({ category, custom }) {
-  const included = locations.filter(l => category === 'mixed' || l.category === category)
-  return [...new Set([...included.map(l => l.name), ...custom])]
+function pool(settings) {
+  // Preserve an unfinished match saved by 0.6.5 until it returns to the lobby.
+  if (!settings.categories) {
+    const old=locations.filter(l=>settings.category==='mixed'||l.category===settings.category)
+    return [...new Set([...old.map(l=>l.name), ...(settings.custom||[])])]
+  }
+  return locations.filter(l=>settings.categories.includes(l.group)).map(l=>l.name)
 }
 
 const ids = room => room.players.map(p => p.id)
@@ -356,6 +365,7 @@ function action(room, id, msg, now = Date.now()) {
   }
   switch (room.phase) {
     case 'lobby':
+      migrateLobby(room)
       if (type === 'settings') {
         room.settings = settingsFrom(msg.settings)
         return
@@ -398,12 +408,14 @@ function action(room, id, msg, now = Date.now()) {
 }
 
 function view(room, id, now = Date.now()) {
+  if (room.phase==='lobby') migrateLobby(room)
   const { code, host, phase, deadline, round, settings, game: g } = room
   const me = ids(room).includes(id) ? id : null
   const players = room.players.map(({ id, name, avatar, accessory = '', online, ready }) =>
     ({ id, name, avatar, accessory, online, ready: !!ready, score: room.stats[id]?.score ?? 0 }))
   const paused = room.pausedAt != null
   const out = { code, host, me, players, phase, now, deadline, paused, round, settings, locations: pool(settings) }
+  if (phase==='lobby') out.catalog=catalog
   out.groups = out.locations.map(name => locations.find(l => l.name === name)?.group ?? 'เพิ่มเอง')
   // The final history entry is the current secret.
   out.used = room.history.slice(0,-1).map((name,i)=>({name, round: round-room.history.length+1+i}))

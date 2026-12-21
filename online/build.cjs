@@ -7,7 +7,7 @@ const esbuild = require('esbuild');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root,'dist');
 const read = file=>fs.readFileSync(path.join(root,file),'utf8');
-const html = read('play.html').replace('/socket.io/socket.io.js','transport.js');
+const html = read('play.html').replace('__VERSION__',require('../package.json').version).replace('/socket.io/socket.io.js','transport.js');
 const files = {'play.html':html,'transport.js':read('online/transport.js')};
 for(const [,file] of html.matchAll(/(?:src|href)="([\w-]+\.(?:js|css))"/g))
   if(file!=='transport.js')files[file]=read(file);

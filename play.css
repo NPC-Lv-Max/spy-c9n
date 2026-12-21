@@ -113,11 +113,9 @@ input[name=code]{font:bold 28px Plex;letter-spacing:.12em;text-align:center;text
 #status:not(:empty){bottom:45%;background:#ee5339;color:white}
 .suspect{display:flex;align-items:center;justify-content:center;gap:15px;margin:22px 0;font-weight:700;font-size:1.2em}
 .suspect .portrait{width:72px;flex:none}
-.places,.seat-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 7px;margin-top:16px}
-.places :is(span,.btn),.seat-list .btn{font-size:15px;min-width:0;overflow-wrap:anywhere;padding:.65em .4em}
+.places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 7px;margin-top:16px}
+.places :is(span,.btn){font-size:15px;min-width:0;overflow-wrap:anywhere;padding:.65em .4em}
 .places span{background:#433653;border-radius:10px;text-align:center}
-.seat-list .portrait{width:32px;flex:none}
-.seat-list b{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .stickers{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 5px;margin:10px 0 18px}
 .stickers .btn{font-size:12px;display:grid;padding:6px 0;min-height:66px;gap:2px;align-content:center}
 .stickers b{font-size:30px;line-height:1.23}
@@ -270,9 +268,7 @@ input[name=code]{font:bold 28px Plex;letter-spacing:.12em;text-align:center;text
 #settingsForm h3{display:flex;align-items:center;gap:9px;font-size:17px;margin:0 0 10px}
 #settingsForm h3 .ic{color:var(--gold)}
 .opt-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#settingsForm :is(select,textarea){background:#161428;border:1px solid #554d6b;margin-top:4px;font-size:16px;padding:9px 10px;min-height:44px;line-height:1.38}
-#settingsForm textarea{resize:vertical}
-#settingsForm textarea::placeholder{color:#a7a1b8}
+#settingsForm  select{background:#161428;border:1px solid #554d6b;margin-top:4px;font-size:16px;padding:9px 10px;min-height:44px;line-height:1.38}
 #settingsForm fieldset{display:flex;gap:6px;border:none;margin-top:10px;min-width:0}
 #settingsForm legend{margin-bottom:5px}
 #settingsForm fieldset label{flex:1;position:relative}
@@ -280,8 +276,6 @@ input[name=code]{font:bold 28px Plex;letter-spacing:.12em;text-align:center;text
 #settingsForm fieldset span{display:grid;place-items:center;background:#171429;min-height:44px;border-radius:11px;border:1px solid #514861;font-weight:600}
 #settingsForm fieldset input:checked+span{background:var(--gold);color:var(--ink)}
 #settingsForm fieldset input:focus-visible+span{outline:2px solid var(--mint)}
-.opt-custom{display:block;margin-top:10px}
-#placeCount{float:right;color:var(--mint);font:600 13px Plex,monospace}
 #placeHelp{color:#ccc6de;font-size:13px}
 .opt-switch{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer}
 .opt-switch+.opt-switch{border-top:1px solid #47405c}
@@ -376,3 +370,17 @@ input[name=code]{font:bold 28px Plex;letter-spacing:.12em;text-align:center;text
  .guess-confirm .sheetHead h2{font-size:1.22em}
  .guess-confirm .actions .btn{font-size:16px}
 }
+
+.build-version{display:none;position:fixed;bottom:max(3px,env(safe-area-inset-bottom));right:10px;z-index:8;color:#fff1da;background:#110d1ecc;border-radius:5px;padding:2px 5px;font:600 11px/1.2 Plex,monospace;pointer-events:none}
+#root:not(.game)+.build-version,#root[data-phase=lobby]+.build-version{display:block}
+.group-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#placeCount{color:var(--mint)}
+.group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.group-grid label{position:relative;display:flex;align-items:center;min-width:0;cursor:pointer}
+.group-grid label:last-child:nth-child(odd){grid-column:1/-1}
+.group-grid input{position:absolute;left:9px;width:17px;height:17px;margin:0;accent-color:var(--mint);cursor:pointer}
+.group-grid span{display:flex;align-items:center;justify-content:space-between;gap:3px;width:100%;height:100%;min-height:46px;padding:6px 8px 6px 32px;background:#19162a;border:1px solid #615475;border-radius:11px;line-height:1.3;font-size:14px}
+.group-grid input:checked+span{background:#173d40;color:#abffeb;border-color:#68e6cd}
+.group-grid input:focus-visible+span{outline:2px solid var(--gold)}
+#placeHelp:empty{display:none}
+@media(max-width:360px){.group-grid{grid-template-columns:1fr}}

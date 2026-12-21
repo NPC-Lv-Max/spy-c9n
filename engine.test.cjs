@@ -22,13 +22,13 @@ function act(room, id, type, data = {}, time = 0) {
   action(room, id, { type, ...data }, time)
 }
 
-test('strict lobby inputs, readiness and distinct custom locations', () => {
+test('strict lobby inputs, readiness and selected groups', () => {
   const tiny = roomWith(3)
   assert.throws(() => start(tiny))
   const room = roomWith()
   const defaults = structuredClone(room.settings)
   for (const changes of [
-    { spies: 0 }, { spies: '2' }, { minutes: 4 }, { category: 'generalx' },
+    { spies: 0 }, { spies: '2' }, { minutes: 4 }, {categories:[]}, {categories:['unknown']}, {categories:['การเรียน','การเรียน']},
     { hints: 1 }, { custom: ['<x>'] }, { custom: Array(41).fill('บ้าน') },
     { custom: ['สวน  ', 'สวน'], category: 'custom' }
   ]) {
@@ -39,16 +39,16 @@ test('strict lobby inputs, readiness and distinct custom locations', () => {
   assert.throws(() => act(room, room.host, 'start'))
   assert.throws(() => act(room, null, 'ready', { ready: true }))
   assert.throws(() => act(room, 'p1', 'settings', { settings: defaults }))
-  start(room, { category: 'office', custom: ['สวน', 'สวน '] })
-  assert.equal(view(room, null).locations.length, 21)
+  start(room, { categories:['ที่ทำงาน','เทคโนโลยี'] })
+  assert.equal(view(room, null).locations.length, 12)
   assert.throws(() => act(room, room.host, 'settings', { settings: defaults }))
 })
 
 test('hidden roles and player-specific information survive a JSON server restart', () => {
   const room = roomWith(11)
   room.players[1].accessory = 'star'
-  start(room, { spies: 2, category: 'general' })
-  assert.equal(view(room, null).locations.length, 20)
+  start(room, { spies: 2, categories:['การเรียน'] })
+  assert.equal(view(room, null).locations.length, 4)
   const snapshot = JSON.parse(JSON.stringify(room))
   for (const p of [...room.players, { id: null }, { id: 'not-in-room' }]) {
     assert.deepEqual(view(snapshot, p.id, 500), view(room, p.id, 500))
@@ -274,7 +274,7 @@ test('only the caught spy can use the shared last chance', () => {
 
 test('endless matches avoid repeating the previous location, scoreboard can be reset', () => {
   const room = roomWith(11)
-  start(room, { rounds: 0, category: 'custom', custom: ['เชียงใหม่', 'ขอนแก่น', 'ภูเก็ต'] })
+  start(room, { rounds: 0, categories:['การเรียน'] })
   let previous
   for (let i = 1; i <= 12; i++) {
     assert.equal(room.round, i)

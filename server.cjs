@@ -42,6 +42,10 @@ function serveFile(req, res, file) {
   const mime = types[path.extname(file)];
   if (!mime || (!publicFiles.has(file) && !/^assets\/(?:[\w-]+\/)*[\w-]+\.[\w]+$/.test(file))) return fail(res, 404);
   const abs = path.join(__dirname, file);
+  if (file === 'play.html') {
+    res.writeHead(200, {'Content-Type':mime,'Cache-Control':'no-cache'});
+    return res.end(fs.readFileSync(abs,'utf8').replace('__VERSION__',require('./package.json').version));
+  }
   fs.stat(abs, (err, stat) => {
     if (err || !stat.isFile()) return fail(res, 404);
     const size = stat.size;
@@ -383,17 +387,11 @@ function createServer({
       const {room} = s;
       maintain(s, now);
       if (id === TV_HOST) {
-        requireValue(room.host === TV_HOST && !['profile','seat'].includes(msg.type), 'จอทีวีใช้คำสั่งนี้ไม่ได้');
+        requireValue(room.host === TV_HOST && msg.type !== 'profile', 'จอทีวีใช้คำสั่งนี้ไม่ได้');
       }
-      if (msg.type === 'profile' || msg.type === 'kick' || msg.type === 'seat') {
+      if (msg.type === 'profile' || msg.type === 'kick') {
         requireValue(room.phase === 'lobby', 'เปลี่ยนได้เฉพาะในห้องรอ');
-        if (msg.type === 'seat') {
-          const to = room.players.findIndex(p => p.id === msg.target);
-          const from = room.players.findIndex(p => p.id === id);
-          requireValue(to >= 0 && from >= 0, 'ที่นั่งเปลี่ยนแล้ว กรุณาเลือกอีกครั้ง');
-          const [me] = room.players.splice(from, 1);
-          room.players.splice(to, 0, me);
-        } else if (msg.type === 'profile') {
+        if (msg.type === 'profile') {
           Object.assign(room.players.find(p => p.id === id), checkProfile(room, msg, id));
         } else {
           requireValue(id === room.host, 'เฉพาะเจ้าของห้องเท่านั้น');

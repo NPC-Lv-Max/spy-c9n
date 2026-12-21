@@ -39,7 +39,7 @@ const assert = require('node:assert/strict');
             me: innerWidth > 900 ? null : '0',
             host: '0',
             code: 'CP1234',
-            settings: { spies: 1, minutes: 6, category: 'mixed' },
+            settings: { spies: 1, minutes: 6 }, locations: Array(40),
           });
           return Promise.all(
             [...document.querySelectorAll('.lb-seat')].map(async (s) => {

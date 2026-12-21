@@ -84,7 +84,7 @@ async function setup(t, count, dataDir = 'off') {
   }
   async function start(spies, settings = {}) {
     await act(host, 'settings', {settings:{
-      spies, minutes:3, rounds:3, category:'mixed', custom:[],
+      spies, minutes:3, rounds:3, categories:host.state.settings.categories,
       hints:true, reactions:true, ...settings
     }})
     for (const c of players) await act(c, 'ready', {ready:true})
@@ -247,12 +247,11 @@ test('11 players and TV · access control, reconnect, majority, runoff, last gue
   }
 })
 
-test('two spies · private alliance, custom locations, disabled options and shared victory', async t => {
+test('two spies · private alliance, category filtering, disabled options and shared victory', async t => {
   const {host, tv, players, phase, start, talk} = await setup(t, 11)
-  const custom = ['สวนลอยฟ้า','งานเลี้ยงรุ่น','ร้านซ่อมมือถือ']
-  await start(2, {category:'custom', custom, hints:false, reactions:false})
+  await start(2, {categories:['การเรียน'], hints:false, reactions:false})
   const {spies, location} = await talk()
-  assert.deepEqual(new Set(tv.state.locations), new Set(custom))
+  assert.deepEqual(new Set(tv.state.locations), new Set(require('./content.cjs').locations.filter(l=>l.group==='การเรียน').map(l=>l.name)))
   assert.ok(!players[0].state.hints?.length)
   await forbid(players[0], 'react', {target:players[1].id, emoji:'🍅'})
   await act(spies[1], 'guess', {location})
@@ -292,11 +291,9 @@ test('seats · lobby order follows players on every screen and locks at game sta
     }))
   }
   await checkOrder(players)
-  await act(fourth, 'seat', {target:second.id})
-  await checkOrder([first, fourth, second, third])
-  await act(host, 'seat', {target:third.id})
-  const agreed = [fourth, second, third, first]
-  await checkOrder(agreed)
+  await forbid(fourth,'seat',{target:second.id})
+  await forbid(host,'seat',{target:third.id})
+  const agreed=players
   await forbid(second, 'seat', {target:'unknown-seat'})
   await forbid(tv, 'seat', {target:first.id})
   await start(1)

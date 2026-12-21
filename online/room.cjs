@@ -86,22 +86,17 @@ function act(s, id, msg, now, checkProfile) {
     typeof msg.type === 'string', 'คำสั่งไม่ถูกต้อง')
   const player = room.players.find(p => p.id === id)
   if (id === TV_HOST) {
-    ensure(room.host === TV_HOST && !['seat', 'profile'].includes(msg.type),
+    ensure(room.host === TV_HOST && !['profile'].includes(msg.type),
       'จอทีวีใช้คำสั่งนี้ไม่ได้')
   } else {
     ensure(id && player?.online, 'กรุณาเข้าห้องก่อน')
   }
-  if (!['seat', 'profile', 'kick'].includes(msg.type)) {
+  if (!['profile', 'kick'].includes(msg.type)) {
     return game.action(room, id, msg, now)
   }
   ensure(room.phase === 'lobby', 'เปลี่ยนได้เฉพาะในห้องรอ')
   if (msg.type === 'profile') {
     Object.assign(player, checkProfile(room, msg, id))
-  } else if (msg.type === 'seat') {
-    const to = room.players.findIndex(p => p.id === msg.target)
-    ensure(to >= 0, 'ที่นั่งเปลี่ยนแล้ว กรุณาเลือกอีกครั้ง')
-    room.players.splice(room.players.indexOf(player), 1)
-    room.players.splice(to, 0, player)
   } else {
     ensure(id === room.host, 'เฉพาะเจ้าของห้องเท่านั้น')
     ensure(msg.target !== id && room.players.some(p => p.id === msg.target), 'เลือกผู้เล่นคนอื่น')

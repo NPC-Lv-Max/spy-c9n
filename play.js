@@ -146,22 +146,21 @@ function settings(){
  <div class="opt-pair">${list('เวลาสืบสวน','minutes',[3,5,6,8,10].map(n=>[n,n+' นาที']))+list('จำนวนรอบ','rounds',[[3,'3 รอบ'],[5,'5 รอบ'],[10,'10 รอบ'],[0,'ไม่จำกัด']])}</div>
  <fieldset><legend>จำนวนสายลับ</legend>${[1,2].map(n=>`<label><input type="radio" name="spies" value="${n}" ${config.spies===n?'checked':''}><span>${n} คน</span></label>`).join('')}</fieldset></section>
  <section>${heading('pin','สถานที่ลับ')}
- ${list('หมวดสถานที่','category',[['mixed','ผสมทุกหมวด'],['office','ออฟฟิศ Code Passion'],['general','ทั่วไป'],['custom','กำหนดเองเท่านั้น']])}
- <label class="opt-custom">เพิ่มสถานที่ <span id="placeCount" aria-live="polite"></span>
- <textarea name="custom" rows="2" aria-describedby="placeHelp" placeholder="ร้านกาแฟชั้นล่าง&#10;ห้องประชุมใหญ่">${esc(config.custom.join('\n'))}</textarea></label>
- <small id="placeHelp"></small></section>
+ <div class="group-head">เลือกได้หลายหมวด <strong id="placeCount" aria-live="polite"></strong></div>
+ <div class="group-grid" role="group" aria-label="หมวดสถานที่">${s.catalog.map(({name,count})=>
+ `<label><input name="categories" type="checkbox" value="${esc(name)}" data-count="${count}" ${config.categories.includes(name)?'checked':''}><span>${esc(name)} <small>${count}</small></span></label>`).join('')}</div>
+ <small id="placeHelp" role="status"></small></section>
  <section>${heading('hint','ระหว่างเล่น')}${toggle('hints','คำถามแนะนำ')+toggle('reactions','ส่งรีแอ็กชัน')}</section>
  <footer>${btn('close','ยกเลิก','quiet')}<button type="submit" class="btn">บันทึกการตั้งค่า</button></footer></form>`,'room-settings');
- const fields=$('#settingsForm').elements;
+ const form=$('#settingsForm');
  const update=()=>{
-  const count=new Set(fields.custom.value.split('\n').map(line=>line.trim().normalize().replace(/\s+/g,' ')).filter(Boolean)).size;
-  const custom=fields.category.value==='custom';
-  $('#placeCount').textContent=count+' / 40';
-  $('#placeHelp').textContent=custom?'บรรทัดละ 1 แห่ง อย่างน้อย 2 แห่งที่ไม่ซ้ำกัน':'บรรทัดละ 1 แห่ง จะรวมกับหมวดที่เลือก';
-  if(custom&&count&&(!+fields.rounds.value||count<=+fields.rounds.value))$('#placeHelp').textContent+=' · สถานที่น้อย อาจเดารอบสุดท้ายได้หรือวนชุดใหม่';
-  fields.custom.setCustomValidity(count>40?'เพิ่มได้สูงสุด 40 แห่ง':custom&&count<2?'ใส่อย่างน้อย 2 แห่งที่ไม่ซ้ำกัน':'');
+  const count=[...form.querySelectorAll('[name=categories]:checked')].reduce((sum,input)=>sum+Number(input.dataset.count),0);
+  const rounds=Number(form.elements.rounds.value);
+  $('#placeCount').textContent=count+' สถานที่';
+  $('#placeHelp').textContent=!count?'กรุณาเลือกอย่างน้อย 1 หมวด':(!rounds||rounds>=count)?'เมื่อสุ่มครบทุกแห่ง เกมจะเริ่มสุ่มชุดใหม่':'';
+  form.querySelector('[type=submit]').disabled=!count;
  };
- fields.custom.oninput=fields.category.onchange=fields.rounds.onchange=update;
+ form.onchange=update;
  update();
 }
 async function rpc(type,data={}){
@@ -221,7 +220,7 @@ document.addEventListener('submit',async e=>{
  }
  }
  if(f.id==='settingsForm'){
- const config={spies:+d.spies,minutes:+d.minutes,rounds:+d.rounds,category:d.category,custom:[...new Set(d.custom.split('\n').map(t=>t.trim().normalize().replace(/\s+/g,' ')).filter(Boolean))],hints:!!d.hints,reactions:!!d.reactions};
+ const config={spies:+d.spies,minutes:+d.minutes,rounds:+d.rounds,categories:new FormData(f).getAll('categories'),hints:!!d.hints,reactions:!!d.reactions};
  if(await act('settings',{settings:config}))hide()
  }
  }finally{submit.disabled=false}
@@ -354,11 +353,6 @@ function places(answer=false){
   draw();
  };
  draw();clock();
-}
-function seats(){
- const seat=s.players.findIndex(p=>p.id===s.me);
- modal('เลือกที่นั่ง',`<p>คุณอยู่ที่นั่ง ${seat+1} เลือกตำแหน่งใหม่เพื่อเลื่อนลำดับบนจอทีวี</p>
- <div class="seat-list">${s.players.map((p,i)=>btn('move:'+p.id,pad(i+1)+face(p.avatar)+'<b>'+esc(p.name)+'</b>',i===seat?'':'light','',i===seat)).join('')}</div>`);
 }
 function updateBreak(){
  if(!s.paused){
@@ -642,8 +636,6 @@ document.addEventListener('click',async e=>{
  return;
  case 'profile':return profile(a,s.code,s.players.filter(p=>p.id!==s.me).map(p=>p.avatar));
  case 'settings':return settings();
- case 'seat':return seats();
- case 'move':hide();return act('seat',{target:id});
  case 'ready':return act(a,{ready:!mine().ready});
  case 'hint':return modal('ลองถามดู',`<blockquote>${esc(s.hints[Math.floor(Math.random()*s.hints.length)])}</blockquote>${btn('hint','สุ่มคำถามใหม่','wide','hint')}`);
  case 'catalog':return places();
