@@ -10,6 +10,9 @@
 @font-face{font-family:Kanit;src:url(assets/fonts/kanit-thai-800-normal.woff2);font-weight:800;unicode-range:U+0E00-0E7F}
 @font-face{font-family:Plex;src:url(assets/fonts/ibm-plex-mono-latin-700-normal.woff2);font-weight:700}
 
+@font-face{font-family:"Bai Jamjuree";src:url(assets/fonts/bai-jamjuree-thai-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0E00-0E7F}
+bdi.thai-stack,#filter.thai-stack{font-family:"Bai Jamjuree",Kanit,sans-serif;font-weight:700;line-height:1.6;letter-spacing:normal}
+.places bdi.thai-stack{font-size:17px}
 :root{--ink:#110d1e;--cream:#fff3d9;--orange:#ff6339;--gold:#ffcd59;--mint:#77eed1;--nav:64px;--hood:calc(var(--nav) + env(safe-area-inset-top))}
 *{margin:0;padding:0;box-sizing:border-box}
 [hidden]{display:none!important}

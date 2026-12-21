@@ -2,7 +2,7 @@
 (() => {
 const $=sel=>document.querySelector(sel);
 const root=$('#root'), popup=$('#popup'), secret=$('#secret');
-const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const { escape:esc, label:gameLabel, searchKey, stacked }=window.gameLabels;
 const codeParams=new URLSearchParams(location.search);
 const colors=['#f5a480','#ffb7a4','#acceb5','#ffd658','#a7baf1','#c6a3f4','#69d7cf','#ff8763','#a6cfea','#ffa99b','#edc376','#83dbc9'];
 const jobs=['QA','Design','Dev','Dev','CTO','Finance','QA ฝึกงาน','Dev','Dev ฝึกงาน','Senior','CEO','Developer'];
@@ -261,8 +261,8 @@ function revealCard(id){
  const z=s.secret;
  secret.innerHTML=`<section class="briefing ${z.spy?'agent':''}">
  <div class="flip">${card(z.spy?'spy':'staff')}</div>
- <div class="stub"><small>${z.spy?'สายลับ':'คนทั่วไป · สถานที่ลับ'}</small><h2>${z.spy?'ทายสถานที่ให้ถูก':esc(z.location)}</h2>
- <p>${z.spy?(z.ally?'คู่หู · '+name(z.ally):'ฟังคำใบ้แล้วทำตัวให้เนียน'):'บทบาท · '+esc(z.role)}</p></div>
+ <div class="stub"><small>${z.spy?'สายลับ':'คนทั่วไป · สถานที่ลับ'}</small><h2>${z.spy?'ทายสถานที่ให้ถูก':gameLabel(z.location)}</h2>
+ <p>${z.spy?(z.ally?'คู่หู · '+name(z.ally):'ฟังคำใบ้แล้วทำตัวให้เนียน'):'บทบาท · '+gameLabel(z.role)}</p></div>
  <p>ปล่อยเพื่อซ่อนทันที</p></section>`;
  secret.hidden=false;
  fx.cue('card');
@@ -323,15 +323,17 @@ function places(answer=false){
  function draw(){
   const left=r=>!r.round&&marks[r.i]!=='cut';
   if(!browse)$('#left').textContent='เหลือ '+rows.filter(left).length+' จาก '+rows.length+' · '+(answer?'แตะเพื่อเลือกคำตอบ': 'แตะชื่อเพื่อขีดฆ่าหรือคืนค่า');
-  const visible=rows.filter(r=>r.name.toLowerCase().includes(filter.value.trim().toLowerCase())&&
+  filter.classList.toggle('thai-stack',stacked.test(filter.value));
+  const query=searchKey(filter.value);
+  const visible=rows.filter(r=>searchKey(r.name).includes(query)&&
     (!answer||!r.round)&&(mode==='all'||(mode==='left'?left(r):marks[r.i]==='star')));
   list.innerHTML=[...new Set(visible.map(r=>r.group))].map(group=>
    '<h3>'+esc(group)+'</h3><div class="places">'+visible.filter(r=>r.group===group).map(({name,i,round})=>{
-    const label=esc(name),star=marks[i]==='star';
+    const label=gameLabel(name),star=marks[i]==='star';
     if(browse||round)return round?'<span><s>'+label+'</s> · รอบ '+round+'</span>':'<span>'+label+'</span>';
     return '<div class="place-row '+(marks[i]==='cut'?'cut':'')+'">'+
      (answer?btn('guess:'+i,label,'light'):'<button data-note="'+i+'">'+label+'</button>')+
-     '<button data-star="'+i+'" aria-label="สนใจ '+label+'" aria-pressed="'+star+'">'+(star?'★':'☆')+'</button></div>';
+     '<button data-star="'+i+'" aria-label="สนใจ '+esc(name)+'" aria-pressed="'+star+'">'+(star?'★':'☆')+'</button></div>';
    }).join('')+'</div>').join('')||'<p>ไม่พบสถานที่ ลองเลือกทั้งหมด</p>';
  }
  filter.oninput=draw;
@@ -342,7 +344,9 @@ function places(answer=false){
   draw();
  };
  list.onclick=e=>{
-  const {note,star}=e.target.dataset,i=note??star;
+  const button=e.target.closest('button');
+  if(!button)return;
+  const {note,star}=button.dataset,i=note??star;
   if(i===undefined)return;
   const mark=note!==undefined?'cut':'star';
   marks[i]=marks[i]===mark?'':mark;
@@ -648,7 +652,7 @@ document.addEventListener('click',async e=>{
  case 'places':return places(s.phase==='last');
  case 'guess':
   modal('ยืนยันคำตอบ? <span class="time"></span>',`
-   <strong class="chosen-place">${esc(s.locations[id])}</strong>
+   <strong class="chosen-place">${gameLabel(s.locations[id])}</strong>
    <p>ตอบได้ครั้งเดียว ถ้าผิดทีมสายลับจะแพ้ทันที</p>
    <div class="actions">${btn('close','ยกเลิก','light')+btn('send:'+id,'ยืนยันคำตอบ')}</div>`,'guess-confirm');
   return clock();

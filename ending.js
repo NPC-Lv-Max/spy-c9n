@@ -1,7 +1,6 @@
 'use strict';
 (() => {
-  const esc = value => String(value).replace(/[&<>"']/g, c =>
-    ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+  const { escape:esc, label:gameLabel }=window.gameLabels;
   const svg = (art,w=100,h=100) => `<svg viewBox="0 0 ${w} ${h}" fill="none" stroke="#180e21" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${art}</svg>`;
   const mask = svg(`
     <path fill="#281e38" stroke="#fff5cf" d="M4 5Q19 0 50 11Q77 1 96 5L89 32Q79 52 59 40L50 32L40 40Q20 52 11 32Z"/>
@@ -103,8 +102,8 @@
       <div class="fin-spies"><img src="assets/brand/icon.svg" alt="">สายลับ <strong>${spies.map(p=>esc(p.name)).join(' • ')}</strong></div>
       ${fired ? `<p class="fin-victim">${esc(caught.name)} โดนโหวตออกทั้งที่เป็นคนทั่วไป</p>` : ''}
       <div class="fin-place">
-        <span>${pin}สถานที่ลับ</span><b class="${r.location.length>25?'fin-long':''}">${esc(r.location)}</b>
-        ${r.guess ? `<p>สายลับทายว่า <strong>${esc(r.guess)}</strong></p>` : ''}
+        <span>${pin}สถานที่ลับ</span><b class="${r.location.length>25?'fin-long':''}">${gameLabel(r.location)}</b>
+        ${r.guess ? `<p>สายลับทายว่า <strong>${gameLabel(r.guess)}</strong></p>` : ''}
       </div>`;
   }
 
@@ -175,7 +174,7 @@
         ${scores ? `<span class="fin-rank">${rank}</span>` : ''}
         ${portrait(p)}
         <b class="fin-name">${esc(p.name)}</b>
-        ${scores ? '' : `<span class="fin-role">${esc(roles[p.id])}</span>`}
+        ${scores ? '' : `<span class="fin-role">${gameLabel(roles[p.id])}</span>`}
         <span class="fin-gain ${gains[p.id]?'':'fin-zero'}">+${gains[p.id]}</span>
         ${scores ? `<strong class="fin-total${gains[p.id]?' fin-rise':''}"><span data-before="${p.score-gains[p.id]}">${p.score}</span></strong>` : ''}
       </div>`;

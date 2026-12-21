@@ -17,12 +17,16 @@ if(fs.existsSync(path.join(root,'.openai/hosting.json'))){
   fs.mkdirSync(path.join(out,'.openai'),{recursive:true});
   fs.copyFileSync(path.join(root,'.openai/hosting.json'),path.join(out,'.openai/hosting.json'));
 }
+// Sites uses a pinned asset mirror. Inline new font bytes in its CSS only.
+const thaiFont='assets/fonts/bai-jamjuree-thai-700.woff2';
+const sitesCss=files['play.css'].replace(thaiFont,
+  'data:font/woff2;base64,'+fs.readFileSync(path.join(root,thaiFont)).toString('base64'));
 esbuild.buildSync({
   entryPoints:[path.join(__dirname,'worker.mjs')],outfile:path.join(out,'server/index.js'),
   bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,
   alias:{'node:crypto':path.join(__dirname,'random.cjs')},
   // Bundle the updated card with the Sites worker. Cloudflare copies assets directly.
-  define:{PUBLIC_FILES:JSON.stringify({...files, 'assets/cards/staff.svg':read('assets/cards/staff.svg')})},
+  define:{PUBLIC_FILES:JSON.stringify({...files, 'play.css':sitesCss, 'assets/cards/staff.svg':read('assets/cards/staff.svg')})},
 });
 console.log('Worker built with',Object.keys(files).length,'UI files');
 module.exports = {html, files, root};

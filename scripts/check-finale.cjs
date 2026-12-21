@@ -22,7 +22,7 @@ function fixture({ tv, spyWin = false, leaders }) {
     const id = 'p' + avatar;
     const spy = spies.includes(id);
     gains[id] = spy ? (spyWin ? 8 : 0) : spyWin ? 0 : 3;
-    roles[id] = spy ? 'สายลับ' : 'ลูกค้า';
+    roles[id] = spy ? 'สายลับ' : i === 0 ? 'ผู้จัดการปั๊ม' : 'ลูกค้า';
     return {
       id,
       avatar,
@@ -45,8 +45,8 @@ function fixture({ tv, spyWin = false, leaders }) {
       ballots: [],
       spyWin,
       reason: spyWin ? 'สายลับทายสถานที่ถูก' : 'สายลับทายสถานที่ผิด',
-      location: 'ร้านกาแฟ',
-      guess: spyWin ? 'ร้านกาแฟ' : 'ร้านอาหาร',
+      location: 'ปั๊มน้ำมัน',
+      guess: spyWin ? 'ปั๊มน้ำมัน' : 'ร้านอาหาร',
     },
     awards: [
       { title: 'MVP', winners: players.slice(0, leaders).map((p) => p.id) },
@@ -119,7 +119,7 @@ async function check(browser, url, config) {
     <header class="hud"><img src="assets/brand/logo.svg" alt="SPY.C9N">
       <div class="hud-center"></div><div class="hud-details">รอบ 3</div></header>
     <div class="stage"></div></main>
-    <script src="cast.js"></script><script src="ending.js"></script></body></html>`);
+    <script src="labels.js"></script><script src="cast.js"></script><script src="ending.js"></script></body></html>`);
   await render(page, state, 'reveal', tv);
   const countdown = page.locator('.fin-count');
   if (reduced) {
@@ -189,6 +189,8 @@ async function check(browser, url, config) {
     await page.locator('.fin-place > b').innerText(),
     result.location,
   );
+  assert.equal(await page.locator('.fin-place b .thai-stack').innerText(), result.location);
+  assert.equal(await page.locator('.fin-role .thai-stack').innerText(), 'ผู้จัดการปั๊ม');
   await shot('reveal');
   await page.locator('[data-finale=scores]').click();
   assert.deepEqual(await page.evaluate(() => window.actions), ['scores']);

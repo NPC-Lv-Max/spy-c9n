@@ -596,6 +596,22 @@ async function run() {
   await click(host, 'hint');
   await click(host, 'close');
   await click(host, 'places');
+  const filter=host.locator('#filter');
+  for(const spelling of ['ปั้ม','ปั๊ม','ปัม']){
+    await filter.fill(spelling);
+    const label=host.locator('[data-note] .thai-stack');
+    assert.equal(await label.innerText(),'ปั๊มน้ำมัน');
+    assert.ok(await label.evaluate(async el=>{
+      const font=getComputedStyle(el);
+      const loaded=await document.fonts.load('700 17px "Bai Jamjuree"', el.textContent);
+      return loaded.length>0 && font.fontFamily.includes('Bai Jamjuree') &&
+        parseFloat(font.lineHeight)>=1.5*parseFloat(font.fontSize);
+    }));
+  }
+  await host.locator('[data-note] .thai-stack').click();
+  assert.equal(await host.locator('.place-row.cut').count(),1);
+  await host.locator('[data-note] .thai-stack').click();
+  await filter.fill('');
   await host.locator('[data-note="0"]').click();
   await host.locator('[data-star="1"]').click();
   await click(host,'close');
